@@ -1,0 +1,45 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:ludo_azurium/features/gameplay/domain/rules.dart';
+import 'package:ludo_azurium/features/gameplay/presentation/art.dart';
+
+void main() {
+  test('Tolak guliran ganda dan giliran yang salah', () {
+    final game = MatchState(2, false);
+    for (final n in [0, 7]) {
+      expect(() => game.roll(n), throwsStateError);
+    }
+    game.roll(6);
+    expect(() => game.roll(6), throwsStateError);
+    expect(() => game.move(4), throwsStateError);
+    expect(game.pending, 6);
+  });
+  test('Validasi versi, jangkauan dan data lama', () {
+    final data = MatchState(3, false).data()..remove('version');
+    expect(MatchState.load(data).count, 3);
+    for (final patch in [
+      {'version': 2}, {'turn': 3}, {'pos': [-1]}, {'pending': 1},
+      {'last': 7}, {'pos': List.filled(12, 48)}
+    ]) {
+      expect(() => MatchState.load({...data, ...patch}), throwsFormatException);
+    }
+    expect(() => MatchState(5, true), throwsArgumentError);
+  });
+  test('Duel diagonal dan lintasan sesuai gambar', () {
+    expect(MatchState(2, true).team(4), 2);
+    for (var t = 0; t < 4; t++) {
+      final route = List.generate(48, (p) => slot(t, 0, p));
+      expect(route.toSet(), hasLength(48));
+      for (var i = 1; i < route.length; i++) {
+        expect((route[i] - route[i-1]).distance, lessThan(77));
+      }
+    }
+  });
+  test('Semua lawan yang menumpuk dipulangkan', () {
+    final g = MatchState(4, false);
+    g.pos[0] = 10;
+    g.pos[4] = g.pos[5] = 1;
+    g.roll(2);
+    expect(g.move(0), 2);
+    expect(g.pos.sublist(4,6), [-1,-1]);
+  });
+}

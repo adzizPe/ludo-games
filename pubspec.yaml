@@ -1,0 +1,22 @@
+name: ludo_azurium
+description: Ludo Games Azurium
+publish_to: none
+version: 0.2.0+2
+environment:
+  sdk: '>=3.6.0 <4.0.0'
+dependencies:
+  flutter:
+    sdk: flutter
+  audioplayers: ^6.1.0
+  shared_preferences: ^2.3.3
+dev_dependencies:
+  integration_test:
+    sdk: flutter
+  flutter_test:
+    sdk: flutter
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/images/
+    - assets/audio/bgm/
+    - assets/audio/sfx/

@@ -1,0 +1,6 @@
+{"version":"2.0.0","tasks":[
+ {"label":"Android scaffold","type":"shell","command":"dart tools/bootstrap.dart","problemMatcher":[]},
+ {"label":"Ludo • Setup","type":"shell","command":"flutter pub get","dependsOn":"Android scaffold","problemMatcher":[]},
+ {"label":"Ludo • Test","type":"shell","command":"flutter test --coverage","dependsOn":"Ludo • Setup","group":"test","problemMatcher":[]},
+ {"label":"Ludo • APK debug","type":"shell","command":"flutter build apk --debug","dependsOn":"Ludo • Test","group":"build","problemMatcher":[]}
+]}

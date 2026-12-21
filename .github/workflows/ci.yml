@@ -1,0 +1,83 @@
+name: Ludo Android
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      stress:
+        description: Run 10000 bot matches
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  audio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: sudo apt-get update -qq && sudo apt-get install -y ffmpeg
+      - run: python3 tools/check_audio.py
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.35.7'
+          channel: stable
+          cache: true
+      - run: dart tools/bootstrap.dart
+      - run: flutter pub get
+      - run: flutter analyze
+      - run: flutter test --coverage
+      - run: dart tools/stress.dart 300
+      - if: github.event_name == 'workflow_dispatch' && inputs.stress
+        run: dart tools/stress.dart 10000
+      - run: flutter build apk --debug
+      - name: Package internal build
+        run: |
+          mkdir dist
+          cp build/app/outputs/flutter-apk/app-debug.apk dist/ludo-debug.apk
+          cd dist && sha256sum ludo-debug.apk > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ludo-debug
+          path: dist/
+          if-no-files-found: error
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-reports
+          path: |
+            coverage/lcov.info
+            pubspec.lock
+  draft:
+    needs: [verify, audio]
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: ludo-debug
+          path: dist
+      - name: Create internal release draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          gh release create "$TAG" dist/* --repo "$GITHUB_REPOSITORY" --verify-tag --draft --prerelease --title "Ludo $TAG • Debug" --notes "APK debug untuk pengujian internal. Jangan unggah ke Play Store."
