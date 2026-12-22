@@ -38,9 +38,7 @@ class MatchState {
     game.pos.setAll(0, positions.cast<int>());
     if ((pending != 0 && game.choices.isEmpty) ||
         List.generate(count, game.done).contains(4)) throw invalid;
-    for (var i = 0; i < positions.length; i++) {
-      if (game.victims(i, game.pos[i]).isNotEmpty) throw invalid;
-    }
+
     return game;
   }
   Map<String, dynamic> data() => {
@@ -63,24 +61,6 @@ class MatchState {
         for (int i = turn * 4; i < turn * 4 + 4; i++)
           if (pending > 0 && (pos[i] < 0 ? pending == 6 : target(i) <= 47)) i,
       ];
-  bool safe(int i, int p) {
-    final c = cell(i, p);
-    return p > 42 || c % 11 == 0 || c % 11 == 9;
-  }
-
-  List<int> victims(int i, int p) {
-    final c = cell(i, p);
-    if (p < 0 || safe(i, p)) return [];
-    return [
-      for (int j = 0; j < pos.length; j++)
-        if (j ~/ 4 != i ~/ 4 &&
-            pos[j] >= 0 &&
-            pos[j] <= 42 &&
-            cell(j, pos[j]) == c)
-          j,
-    ];
-  }
-
   void roll(int n) {
     if (won || pending != 0 || n < 1 || n > 6) throw StateError('Dadu');
     pending = last = n;
@@ -92,14 +72,9 @@ class MatchState {
     pending = 0;
   }
 
-  int move(int i) {
+  void move(int i) {
     if (!choices.contains(i)) throw StateError('Pion');
     pos[i] = target(i);
-    final hits = victims(i, pos[i]);
-    for (final j in hits) {
-      pos[j] = -1;
-    }
     _advance();
-    return hits.length;
   }
 }

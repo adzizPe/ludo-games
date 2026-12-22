@@ -27,7 +27,7 @@ Android memakai `com.games.ludogames` dan label **Ludo Games**. Paket Dart tetap
 
 ## Pemeriksaan
 
-Untuk melihat hasil tanpa instalasi, buka build/Galeri-Ludo.html di browser. Untuk membuat ulang galeri perbandingan, simpan hasil render versi sebelumnya dari build/preview ke build/preview-before-bubble, jalankan flutter test test/preview_ui.dart untuk versi baru lalu python tools/preview_gallery.py. Kedua versi perlu menyertakan 23 bingkai lemparan.
+Untuk melihat hasil tanpa instalasi, buka build/Galeri-Ludo.html di browser. Untuk membuat ulang galeri perbandingan, simpan hasil render versi sebelumnya dari build/preview ke build/preview-before-trophy, jalankan flutter test test/preview_ui.dart untuk versi baru lalu python tools/preview_gallery.py. Kedua versi perlu menyertakan 23 bingkai lemparan.
 
 Gunakan perangkat khusus tes untuk integrasi. Flutter dapat mencopot aplikasi setelah tes dan menghapus progres dengan ID yang sama.
 
@@ -66,6 +66,6 @@ Windows menyediakan `run_tests.bat`, `check_quality.bat`, `build_android.bat` da
 
 ### Giliran dan absensi
 
-Balon “Lempar yuk!” menunjuk kartu pemain aktif. Ketuk dadu pada kartu tersebut. Setelah 30 detik aktif, game melempar otomatis. Pilih pion langsung atau pakai P1–P4 untuk pion bertumpuk. Absensi menghitung tanggal lokal berbeda tanpa menghapus kemajuan jika sehari terlewat. Hadiah hari ke-14 berupa lencana Bintang Azurium. Data ini hanya ada di perangkat dan tidak memverifikasi status penguji Play.
+Balon “Lempar yuk!” menunjuk kartu pemain aktif. Ketuk dadu pada kartu tersebut. Setelah 30 detik aktif, game melempar otomatis. Pemain 1 berada di kanan bawah. Ketuk pion bercahaya secara langsung. Semua petak aman meski ditempati lawan. Jika area sentuh bertumpuk, pion terdekat yang bisa bergerak dipilih. Absensi menghitung tanggal lokal berbeda tanpa menghapus kemajuan jika sehari terlewat. Hadiah hari ke-14 berupa lencana Bintang Azurium. Data ini hanya ada di perangkat dan tidak memverifikasi status penguji Play.
 
 Versi dengan integrasi Play memeriksa pembaruan saat dibuka dan saat kembali aktif. Jika Play menawarkan versi lebih tinggi, panel wajib update mengarahkan pemain ke toko. Uji dengan akun yang berhak menerima versi lebih tinggi. Versi lama tanpa integrasi tidak dapat menampilkan panel ini.

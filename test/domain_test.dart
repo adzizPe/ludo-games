@@ -52,12 +52,18 @@ void main() {
       }
     }
   });
-  test('Semua lawan yang menumpuk dipulangkan', () {
+  test('Pion beda tim tetap aman dan tumpukan bisa dipulihkan', () {
     final g = MatchState(4, false);
     g.pos[0] = 10;
     g.pos[4] = g.pos[5] = 1;
     g.roll(2);
-    expect(g.move(0), 2);
-    expect(g.pos.sublist(4, 6), [-1, -1]);
+    g.move(0);
+    expect(g.pos.sublist(4, 6), [1, 1]);
+    final saved = MatchState.load(g.data());
+    expect(saved.cell(0, saved.pos[0]), saved.cell(4, saved.pos[4]));
+    saved.roll(1);
+    saved.move(4);
+    expect(saved.pos[0], 12);
+    expect(saved.pos.sublist(4, 6), [2, 1]);
   });
 }

@@ -30,6 +30,12 @@ void main() {
 
     await start();
     expect(find.textContaining('terbuka'), findsOneWidget);
+    expect(find.textContaining('hadiah eksklusif'), findsOneWidget);
+    expect(
+        find.descendant(
+            of: action('Tutup absensi'),
+            matching: find.byIcon(Icons.star_rounded)),
+        findsNothing);
     await press(tester, 'Tutup absensi');
     await start();
     expect(action('Tutup absensi'), findsNothing);

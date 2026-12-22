@@ -1,22 +1,5 @@
-# Audio meja permainan
+# Audio permainan
 
-Dengarkan preview.mp3 di folder ini. Delapan detik pertama berisi musik menu dan delapan detik berikutnya musik pertandingan. Sesudahnya terdengar tombol, ketiga lemparan, langkah, tangkapan, bonus enam, finis dan kemenangan. Preview memperdengarkan aset terpisah, bukan rekaman dari HP.
+TableAudio memutar assets/audio/bgm/bgm.mp3 dalam loop. Musik berlanjut saat berpindah layar. Level dasar musik menu 64% dan pertandingan 16%. Ketukan dan langkah memakai 38% di menu dan 64% di papan. Efek lain memakai 72% dan 92%. confetti-pop-sound.mp3 diputar satu kali saat menang pada 100% pengaturan efek. Semua level dikalikan volume pilihan pemain. Musik dijeda saat hasil dan saat aplikasi masuk latar belakang.
 
-| Aset | Peran |
-|---|---|
-| terrace.ogg | Menu, 100 BPM, petikan dan perkusi kayu, 19,2 detik |
-| table.ogg | Papan, 80 BPM, aransemen lebih renggang, 24 detik |
-| dice0–2.wav | Rangkaian tumbukan plastik dengan selang memendek |
-| step0–2.wav | Variasi ketukan pendek pada papan berongga |
-| tap.wav, capture.wav | Klik dan tumbukan ganda dengan gesekan |
-| six.wav, finish.wav, victory.wav | Isyarat bernada untuk bonus dan pencapaian |
-
-BGM stereo Ogg Vorbis dan SFX umumnya mono PCM 16-bit memakai 44,1 kHz. Langkah bergilir di antara tiga variasi. Saat permainan berlangsung, semua klik memakai assets/audio/sfx/click.wav stereo 44,1 kHz dan benturan kubus memakai roll.wav dari packages/azurium_ui/assets/audio/sfx/ui. Preview lama memuat varian dadu dan klik arsip. Periksa jeda loop Android, volume di speaker HP, respons lemparan pertama, tumpang tindih langkah, dan jeda saat aplikasi di latar belakang.
-
-Untuk mengubah bunyi, gunakan Python 3 dengan NumPy, SciPy dan FFmpeg di PATH dari root. Jalankan python tools/soundtrack.py lalu python tools/preview.py dan python tools/check_audio.py. Generator menimpa aset yang sesuai. Pengguna game tidak memerlukan Python.
-
-Tiga efek tambahan open.wav, close.wav dan defeat.wav berasal dari python tools/panel_sounds.py. Ketiganya belum masuk preview lama. TableAudio memuat awal click, roll dan step0, memakai satu pemutar musik dan empat kanal efek lowLatency. Setiap kanal memiliki antrean dan mengabaikan permintaan lama setelah silence. Musik dijeda saat hasil akhir sehingga isyarat kemenangan atau kekalahan terdengar. Volume independen mengalikan level dasar, disimpan 220 ms setelah perubahan terakhir dan saat panel ditutup atau aplikasi dijeda. Pemutar menunggu operasi aktif sebelum dispose.
-
-Uji mute saat suara pertama dimuat, transisi menu ke papan, panggilan masuk dan penyambungan headset. Pengukuran peak tiap aset tidak membuktikan campuran bebas clipping atau latensi perangkat.
-
-Karena game tidak menampilkan posisi putar, setel positionUpdater ke null untuk semua AudioPlayer. Pada audioplayers 6.7.1, FramePositionUpdater menjadwalkan callback frame berulang selama pemutaran. Uji test/audio_test.dart menjaga konfigurasi ini dan memeriksa mute saat stop masih berjalan.
+Empat kanal lowLatency berbagi cache klik, dadu, langkah awal dan pop kemenangan. Langkah bergilir memakai tiga WAV. Pemutar tidak meminta pembaruan posisi audio. Uji perpindahan layar saat musik mati, jalankan python tools/check_audio.py dan dengarkan hasil python tools/preview.py di docs/preview.mp3. Pratinjau mencakup delapan detik musik pada masing-masing level lalu contoh efek. BGM asli memiliki puncak hasil dekode di atas 1 sehingga pemeriksaan memperhitungkan pengali tertinggi 0,64.

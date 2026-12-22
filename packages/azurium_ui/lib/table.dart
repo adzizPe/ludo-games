@@ -4,7 +4,8 @@ import 'package:flutter/material.dart';
 /// Pass pawn widgets positioned in a square of side [size] through the overlay.
 class IslandBoard extends StatelessWidget {
   final Widget Function(double size) overlay;
-  const IslandBoard({super.key, required this.overlay});
+  final int quarterTurns;
+  const IslandBoard({super.key, required this.overlay, this.quarterTurns = 0});
   static Offset center(double side, double col, double row) =>
       Offset((col + .5) * side / 13, (row + .5) * side / 13);
   @override
@@ -31,8 +32,10 @@ class IslandBoard extends StatelessWidget {
                       fit: StackFit.expand,
                       clipBehavior: Clip.none,
                       children: [
-                        const RepaintBoundary(
-                            child: CustomPaint(painter: _Board())),
+                        RotatedBox(
+                            quarterTurns: quarterTurns,
+                            child: const RepaintBoundary(
+                                child: CustomPaint(painter: _Board()))),
                         overlay(box.maxWidth)
                       ]))));
 }

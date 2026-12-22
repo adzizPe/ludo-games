@@ -3,6 +3,7 @@ import 'dart:async';
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/rendering.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../core/audio/game_audio.dart';
 import '../features/gameplay/application/turn_controller.dart';
@@ -158,6 +159,10 @@ class _Game extends State<Game> with WidgetsBindingObserver {
       await precacheImage(
           const AssetImage('assets/art/crown.webp', package: 'azurium_ui'),
           context);
+      if (!mounted) return;
+      await precacheImage(Celebration.trophy, context);
+      if (!mounted || turns.reduced) return;
+      await precacheImage(Celebration.confetti, context);
     });
     _splashTimer = Timer(OriginalSplash.duration, () {
       if (mounted) {
@@ -190,6 +195,8 @@ class _Game extends State<Game> with WidgetsBindingObserver {
   }
 
   void syncMusic() {
+    final player = audio;
+    if (player is VolumeControl) (player as VolumeControl).gameplay = playing;
     audio.scene(
       !music || paused || requiredUpdate || splash || panel == 'win'
           ? null
@@ -245,6 +252,7 @@ class _Game extends State<Game> with WidgetsBindingObserver {
       panel = '';
     });
     syncMusic();
+    _boardStage = null;
     turns.start(next);
   }
 
@@ -265,6 +273,7 @@ class _Game extends State<Game> with WidgetsBindingObserver {
 
   void leave() {
     if (!busy) {
+      _boardStage = null;
       turns.enable(false);
       setState(() {
         playing = false;
@@ -337,15 +346,26 @@ class _Game extends State<Game> with WidgetsBindingObserver {
     store.write(() => prefs.setDouble('soundVolume', s));
   }
 
+  Widget? _boardStage, _menuStage;
+  (bool, int)? _menuState;
+
+  // Reuse the underlying subtree while only a modal changes.
   Widget stage() {
     if (splash) return const OriginalSplash();
-    return SafeArea(child: content());
+    if (playing) {
+      return _boardStage ??= SafeArea(
+          child: ListenableBuilder(
+              listenable: turns, builder: (_, child) => board()));
+    }
+    final state = (saved, attendance.count);
+    if (_menuState != state) {
+      _menuState = state;
+      _menuStage = SafeArea(child: menu());
+    }
+    return _menuStage!;
   }
 
-  Widget content() {
-    if (playing)
-      return ListenableBuilder(
-          listenable: turns, builder: (_, child) => board());
+  Widget menu() {
     return ui.CrownMenu(
         background: false,
         daily: widget.dailyLogin
@@ -380,25 +400,6 @@ class _Game extends State<Game> with WidgetsBindingObserver {
         settings: () => open('settings'));
   }
 
-  Widget transition(Widget child, Animation<double> animation) =>
-      AnimatedBuilder(
-          animation: animation,
-          builder: (context, content) {
-            final outgoing = animation.status == AnimationStatus.reverse;
-            if (outgoing && child.key == const ValueKey('board'))
-              return const SizedBox.shrink();
-            return ExcludeSemantics(
-                excluding: outgoing,
-                child: IgnorePointer(ignoring: outgoing, child: content));
-          },
-          child: ui.islandTransition(
-              context,
-              animation,
-              const AlwaysStoppedAnimation(0),
-              child is RepaintBoundary
-                  ? child
-                  : RepaintBoundary(child: child)));
-
   @override
   Widget build(BuildContext context) => PopScope<Object?>(
       canPop: false,
@@ -424,37 +425,15 @@ class _Game extends State<Game> with WidgetsBindingObserver {
                         child: IgnorePointer(
                             ignoring:
                                 panel.isNotEmpty || paused || requiredUpdate,
-                            child: AnimatedSwitcher(
-                                duration: turns.reduced
-                                    ? Duration.zero
-                                    : const Duration(milliseconds: 145),
-                                transitionBuilder: transition,
-                                layoutBuilder: (current, old) => Stack(
-                                        fit: StackFit.expand,
-                                        children: [
-                                          ...old,
-                                          if (current != null) current
-                                        ]),
-                                child: RepaintBoundary(
-                                    key: ValueKey(splash
-                                        ? 'intro'
-                                        : playing
-                                            ? 'board'
-                                            : 'menu'),
-                                    child: stage()))))),
+                            child: RepaintBoundary(child: stage())))),
                 if (panel.isNotEmpty || requiredUpdate)
                   const ColoredBox(color: Color(0x97031d51)),
                 IgnorePointer(
                     ignoring: paused,
-                    child: AnimatedSwitcher(
-                        duration: turns.reduced
-                            ? Duration.zero
-                            : const Duration(milliseconds: 125),
-                        transitionBuilder: transition,
-                        child: requiredUpdate
-                            ? updatePanel()
-                            : panel.isEmpty
-                                ? const SizedBox.shrink()
-                                : dialog()))
+                    child: requiredUpdate
+                        ? updatePanel()
+                        : panel.isEmpty
+                            ? const SizedBox.shrink()
+                            : dialog())
               ]))));
 }

@@ -29,6 +29,53 @@ class RecordingAudio extends FakeAudio {
 }
 
 void main() {
+  testWidgets('Help and menu replace the previous view on the first frame',
+      (tester) async {
+    await launch(tester, {});
+    await press(tester, 'Pengaturan');
+    await tester.ensureVisible(action('Bantuan'));
+    await tester.tap(action('Bantuan'));
+    await tester.pump();
+    expect(find.text('Cara bermain'), findsOneWidget);
+    expect(find.text('Musik'), findsNothing);
+    expect(
+        find.descendant(
+            of: action('Mengerti'), matching: find.byIcon(Icons.check_rounded)),
+        findsNothing);
+    await tester.ensureVisible(action('Mengerti'));
+    await tester.tap(action('Mengerti'));
+    await tester.pump();
+    expect(find.text('Musik'), findsOneWidget);
+    expect(find.text('Cara bermain'), findsNothing);
+    await tester.tap(action('×'));
+    await tester.pump();
+    expect(action('Mulai').hitTestable(), findsOneWidget);
+    expect(find.text('Musik'), findsNothing);
+  });
+  testWidgets('Two players keep blue at bottom and use direct pawn selection',
+      (tester) async {
+    final game = MatchState(2, false)..roll(6);
+    await launch(tester, {'match': jsonEncode(game.data())});
+    await press(tester, 'Lanjutkan');
+    final middle = tester.getCenter(find.byType(ui.IslandBoard)).dy;
+    expect(tester.getCenter(find.text('Pemain 1')).dy, greaterThan(middle));
+    expect(tester.getCenter(find.text('Pemain 2')).dy, lessThan(middle));
+    for (var i = 0; i < 4; i++) {
+      expect(tester.getCenter(action('Pion $i')).dy, greaterThan(middle));
+      expect(find.text('P${i + 1}'), findsNothing);
+    }
+    await tester.tap(action('Pion 2'));
+    await tester.pump();
+    expect(find.text('Pion keluar'), findsNothing);
+    await tester.pump(const Duration(milliseconds: 240));
+    await tester.pump(const Duration(milliseconds: 420));
+    await tester.pumpAndSettle();
+    expect(tester.getCenter(action('Lempar dadu')).dy, greaterThan(middle));
+    await tester.tap(action('Lempar dadu'));
+    await tester.pump();
+    expect(find.text('Dadu berputar…'), findsNothing);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
   testWidgets('Start, pause, confirm and return keep one click per action',
       (tester) async {
     final audio = FakeAudio();
@@ -65,7 +112,7 @@ void main() {
     expect(action('Lanjutkan'), findsOneWidget);
   });
 
-  testWidgets('Stacked pieces use shortcuts with system motion disabled',
+  testWidgets('Stacked pieces use direct taps with system motion disabled',
       (tester) async {
     tester.platformDispatcher.accessibilityFeaturesTestValue =
         const FakeAccessibilityFeatures(disableAnimations: true);
@@ -83,9 +130,11 @@ void main() {
     expect(audio.events.where((e) => e == 'dice'), hasLength(1));
     expect(action('Pion 0'), findsOneWidget);
     expect(action('Pion 1'), findsOneWidget);
+    expect(action('Pion 0').hitTestable(), findsOneWidget);
+    expect(action('Pion 1').hitTestable(), findsOneWidget);
     expect(tester.getCenter(action('Pion 0')),
         isNot(tester.getCenter(action('Pion 1'))));
-    await tester.tap(action('Pintasan pion 1'));
+    await tester.tap(action('Pion 1'));
     await tester.pump(const Duration(milliseconds: 100));
     await tester.pump(const Duration(seconds: 1));
     expect(jsonDecode(prefs.getString('match')!)['pos'].take(2), [0, 6]);
@@ -121,12 +170,9 @@ void main() {
       await press(tester, 'Mengerti');
       await press(tester, '×');
       await press(tester, 'Lanjutkan');
-      final target = action('Pintasan pion 3');
-      final rect = Rect.fromPoints(
-        tester.getTopLeft(target),
-        tester.getBottomRight(target),
-      );
-      expect(rect.shortestSide, greaterThanOrEqualTo(48));
+      final target = action('Pion 3');
+      expect(tester.getSize(target).shortestSide, greaterThanOrEqualTo(48));
+      expect(target.hitTestable(), findsOneWidget);
       expect(tester.getSemantics(target).label, contains('Pion 4 Biru'));
       await tester.tap(target);
       await tester.pump(const Duration(milliseconds: 200));
@@ -200,12 +246,18 @@ void main() {
     final game = MatchState(2, false);
     game.pos.setRange(0, 4, [47, 47, 47, 46]);
     game.roll(1);
-    final prefs = await launch(tester, {'match': jsonEncode(game.data())});
+    final audio = FakeAudio();
+    final prefs =
+        await launch(tester, {'match': jsonEncode(game.data())}, audio: audio);
     await press(tester, 'Lanjutkan');
-    await tester.tap(action('Pintasan pion 3'));
+    await tester.tap(action('Pion 3'));
     await tester.pump(const Duration(milliseconds: 250));
     await tester.pumpAndSettle();
     expect(find.text('Biru menang!'), findsOneWidget);
+    expect(audio.events.where((e) => e == 'victory'), hasLength(1));
+    expect(find.image(const AssetImage('assets/Piala.png')), findsOneWidget);
+    expect(find.image(const AssetImage('assets/confetti-loop.webp')),
+        findsOneWidget);
     expect(prefs.containsKey('match'), isFalse);
     await press(tester, 'Main lagi');
     expect(jsonDecode(prefs.getString('match')!)['pos'], List.filled(8, -1));

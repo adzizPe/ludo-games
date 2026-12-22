@@ -35,6 +35,7 @@ class TurnController extends ChangeNotifier {
   bool busy = false, reduced = false;
   bool _paused = false, _enabled = false, _closed = false;
   Timer? _timer, _countdown;
+  final stepFrames = ValueNotifier<int>(0);
   final seconds = ValueNotifier<int>(30);
   final faces = List<int>.filled(4, 1);
   void _clock({bool reset = false}) {
@@ -146,8 +147,10 @@ class TurnController extends ChangeNotifier {
     faces[game.turn] = result;
     game = resolved;
     hint = game.pending == 0 ? '$result • Tidak ada langkah' : 'Dadu $result';
-    notifyListeners();
-    if (!await _wait(game.pending == 0 ? 480 : 120)) return;
+    if (game.pending == 0 || game.bot) {
+      notifyListeners();
+      if (!await _wait(game.pending == 0 ? 480 : 120)) return;
+    }
     _unlock();
   }
 
@@ -157,36 +160,27 @@ class TurnController extends ChangeNotifier {
     step = game.pos[i];
     final dest = game.target(i);
     hint = step < 0 ? 'Pion keluar' : 'Pion melangkah';
+    var firstStep = true;
     while (step < dest) {
       step = reduced ? dest : step + 1;
       effect('step');
-      notifyListeners();
+      if (firstStep) {
+        firstStep = false;
+        notifyListeners();
+      } else {
+        stepFrames.value++;
+      }
       if (!await _wait(reduced ? 60 : 230)) return;
     }
-    final hits = game.move(i);
+    game.move(i);
     moving = -1;
     save(game);
-    hint = hits > 0
-        ? 'Kena! $hits pion pulang'
-        : dest == 47
-            ? 'Masuk finis!'
-            : face == 6
-                ? 'Enam! Lempar lagi'
-                : game.safe(i, dest)
-                    ? 'Pion aman'
-                    : '';
     if (game.won) {
-      effect(game.bot ? 'defeat' : 'victory');
-    } else if (hint.isNotEmpty) {
+      effect('victory');
+    } else if (dest == 47 || face == 6) {
+      hint = dest == 47 ? 'Masuk finis!' : 'Enam! Lempar lagi';
       notifyListeners();
-      if (hits > 0 || dest == 47 || face == 6)
-        effect(
-          hits > 0
-              ? 'capture'
-              : dest == 47
-                  ? 'finish'
-                  : 'six',
-        );
+      effect(dest == 47 ? 'finish' : 'six');
       if (!await _wait(410)) return;
     }
     _unlock();
@@ -205,6 +199,7 @@ class TurnController extends ChangeNotifier {
     _closed = true;
     _countdown?.cancel();
     seconds.dispose();
+    stepFrames.dispose();
     _timer?.cancel();
     if (_delay?.isCompleted == false) _delay!.complete();
     _resume?.complete();

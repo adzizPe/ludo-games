@@ -13,17 +13,17 @@ void main() {
     expect(h.turn, 1);
     expect(h.bot, isTrue);
   });
-  test('Tangkap dan zona aman', () {
-    final g = MatchState(4, false);
-    g.pos[0] = 10;
-    g.pos[4] = 0;
-    expect(g.victims(0, 11), isEmpty);
-    g.pos[4] = 1;
-    g.roll(2);
-    expect(g.move(0), 1);
-    expect(g.pos[4], -1);
-    g.pos[4] = 9;
-    expect(g.victims(0, 20), isEmpty);
+  test('Start, regular and star cells can be shared', () {
+    for (final p in [0, 1, 9]) {
+      final g = MatchState(4, false);
+      g.pos[0] = 10 + p;
+      g.pos[4] = p;
+      g.roll(1);
+      g.move(0);
+      expect(g.pos[4], p);
+      expect(g.cell(0, g.pos[0]), g.cell(4, p));
+      expect(g.turn, 1);
+    }
   });
   test('Harus pas', () {
     final g = MatchState(2, false);

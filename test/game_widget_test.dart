@@ -82,7 +82,7 @@ void main() {
     for (var i = 0; i < 4; i++) {
       expect(action('Pion $i'), findsOneWidget);
     }
-    await tester.tap(action('Pintasan pion 0'));
+    await tester.tap(action('Pion 0'));
     await tester.pump(const Duration(milliseconds: 260));
     await tester.pump(const Duration(seconds: 1));
     expect(jsonDecode(prefs.getString('match')!)['pos'][0], 0);

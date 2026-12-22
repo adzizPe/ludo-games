@@ -158,54 +158,29 @@ Offset slot(int team, int piece, int p, {double size = 650}) {
 class Celebration extends StatelessWidget {
   final bool reduced;
   const Celebration({super.key, required this.reduced});
+  static const trophy = AssetImage('assets/Piala.png');
+  static const confetti = AssetImage('assets/confetti-loop.webp');
   @override
-  Widget build(BuildContext context) {
-    const trophy = Icon(
-      Icons.emoji_events_rounded,
-      color: Colors.amber,
-      size: 88,
-    );
-    if (reduced) return trophy;
-    return TweenAnimationBuilder<double>(
-      duration: const Duration(milliseconds: 1250),
-      tween: Tween(begin: 0, end: 1),
-      child: const Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-        Icon(Icons.auto_awesome, color: ui.amber),
-        trophy,
-        Icon(Icons.auto_awesome, color: ui.amber)
-      ]),
-      builder: (_, t, child) => CustomPaint(
-        painter: _Confetti(t),
-        child: Transform.scale(scale: 1 + .12 * sin(t * 2 * pi), child: child),
-      ),
-    );
-  }
-}
-
-class _Confetti extends CustomPainter {
-  final double t;
-  _Confetti(this.t);
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint();
-    for (int i = 0; i < 28; i++) {
-      final x = size.width * ((i * 13) % 29) / 29;
-      final y = size.height * (t * t + (i % 5) / 6 - .65);
-      if (y < 0 || y > size.height) continue;
-      paint.color = colors[i % 4].withValues(alpha: 1 - t * t);
-      canvas.drawRect(
-        Rect.fromCenter(
-          center: Offset(x + 6 * sin(i + t * 8), y),
-          width: 5,
-          height: 8,
-        ),
-        paint,
-      );
-    }
-  }
-
-  @override
-  bool shouldRepaint(_Confetti old) => t != old.t;
+  Widget build(BuildContext context) => SizedBox(
+      height: MediaQuery.sizeOf(context).height < 560 ? 96 : 134,
+      width: double.infinity,
+      child: Stack(alignment: Alignment.center, children: [
+        if (!reduced)
+          const Positioned.fill(
+              child: RepaintBoundary(
+                  child: Image(
+                      image: confetti,
+                      fit: BoxFit.cover,
+                      excludeFromSemantics: true))),
+        const Positioned.fill(
+            child: Padding(
+                padding: EdgeInsets.symmetric(vertical: 5),
+                child: Image(
+                    image: trophy,
+                    fit: BoxFit.contain,
+                    filterQuality: FilterQuality.medium,
+                    semanticLabel: 'Piala kemenangan')))
+      ]));
 }
 
 class CardDie extends CustomPainter {
@@ -254,8 +229,10 @@ class _Burst extends CustomPainter {
     c.translate(s.width / 2, s.height / 2);
     final u = s.shortestSide / 320;
     c.scale(u);
-    for (int i = 0; i < 30; i++) {
-      final a = i * 2.4, r = (32 + i % 7 * 9) * (1 - pow(1 - t, 3));
+    final fade = 1 - t * t, out = 1 - t;
+    final spread = 1 - out * out * out;
+    for (int i = 0; i < 18; i++) {
+      final a = i * 2.4, r = (32 + i % 7 * 9) * spread;
       c.save();
       c.translate(cos(a) * r, sin(a) * r + 50 * t * t - 26 * t);
       c.rotate(a + t * 9);
@@ -266,7 +243,7 @@ class _Burst extends CustomPainter {
         Colors.pinkAccent,
         Colors.limeAccent
       ][i % 5]
-          .withValues(alpha: 1 - t * t);
+          .withValues(alpha: fade);
       c.drawRRect(
           RRect.fromRectAndRadius(
               Rect.fromCenter(

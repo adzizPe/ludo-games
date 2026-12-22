@@ -10,6 +10,20 @@ import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : FlutterActivity() {
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (!hasFocus) return
+        val display = window.decorView.display ?: return
+        val current = display.mode
+        val rate = display.supportedModes
+            .filter { it.physicalWidth == current.physicalWidth &&
+                it.physicalHeight == current.physicalHeight && it.refreshRate <= 120.1f }
+            .maxOfOrNull { it.refreshRate } ?: return
+        if (rate > 60.1f && rate >= current.refreshRate && window.attributes.preferredRefreshRate != rate) {
+            window.attributes = window.attributes.apply { preferredRefreshRate = rate }
+        }
+    }
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "com.games.ludogames/play")

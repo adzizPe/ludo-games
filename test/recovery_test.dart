@@ -23,7 +23,7 @@ Future<SharedPreferences> launch(
 }
 
 void main() {
-  test('Invalid types, versions and impossible mixed stacks are rejected', () {
+  test('Invalid types, versions and out of range positions are rejected', () {
     final data = MatchState(2, false).data();
     for (final patch in [
       {'version': null},
@@ -31,7 +31,7 @@ void main() {
       {'cpu': 0},
       {'turn': '0'},
       {
-        'pos': [1, -1, -1, -1, 23, -1, -1, -1],
+        'pos': [1, -1, -1, -1, 48, -1, -1, -1],
       },
       {
         'pos': [1, -1, -1, -1, '23', -1, -1, -1],
@@ -59,7 +59,7 @@ void main() {
     final prefs = await launch(tester, {'match': jsonEncode(game.data())});
     await tester.tap(action('Lanjutkan'));
     await tester.pumpAndSettle();
-    await tester.tap(action('Pintasan pion 0'));
+    await tester.tap(action('Pion 0'));
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
     await tester.pump(const Duration(seconds: 1));
     final pending = jsonDecode(prefs.getString('match')!)['pending'];

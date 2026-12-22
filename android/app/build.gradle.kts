@@ -27,6 +27,9 @@ android {
         versionName = flutter.versionName
     }
 
+    // Compress native libraries in standalone APKs without changing binaries.
+    packaging { jniLibs { useLegacyPackaging = true } }
+
     buildTypes {
         release {
             // Internal APK only. Production signing requires owner configuration.

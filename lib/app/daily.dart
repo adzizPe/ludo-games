@@ -38,7 +38,9 @@ class AttendanceCard extends StatelessWidget {
       click: click,
       close: close,
       body: Column(children: [
-        const Icon(Icons.workspace_premium_rounded, size: 54, color: ui.amber),
+        if (MediaQuery.sizeOf(context).height >= 560)
+          const Icon(Icons.workspace_premium_rounded,
+              size: 54, color: ui.amber),
         Text(
             count == 14
                 ? 'Lencana Bintang Azurium terbuka!'
@@ -88,12 +90,12 @@ class AttendanceCard extends StatelessWidget {
         ],
         Text(
             count == 14
-                ? 'Lencana kini tampil di menu utama.'
-                : 'Buka game pada 14 hari berbeda untuk mendapat lencana Bintang Azurium.',
+                ? 'Lencana kini tampil di menu utama. Kamu juga mendapatkan hadiah eksklusif dari developer.'
+                : 'Buka game pada 14 hari berbeda untuk membuka lencana Bintang Azurium dan mendapatkan hadiah eksklusif dari developer.',
             style: ui.title(15),
             textAlign: TextAlign.center),
         const SizedBox(height: 14),
-        ui.Jewel('Mengerti', Icons.star_rounded, ui.mint, close, click,
+        ui.Jewel('Mengerti', null, ui.mint, close, click,
             actionId: 'Tutup absensi')
       ]));
 }

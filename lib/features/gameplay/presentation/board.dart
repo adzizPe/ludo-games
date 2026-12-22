@@ -1,6 +1,8 @@
 part of '../../../app/game.dart';
 
 extension _Board on _Game {
+  // Rotate the presentation only. Save data, team IDs and routes stay unchanged.
+  int corner(int pawn) => (g.team(pawn) + 2) % 4;
   Widget tap(String title, VoidCallback action, Widget child,
           [String? description]) =>
       GameButton(
@@ -73,10 +75,11 @@ extension _Board on _Game {
       final p = moving == i ? step : g.pos[i];
       if (p == 47) continue;
       groups
-          .putIfAbsent(slot(g.team(i), i % 4, p, size: size), () => [])
+          .putIfAbsent(slot(corner(i), i % 4, p, size: size), () => [])
           .add(i);
     }
     final result = <Widget>[];
+    final targets = <int, Offset>{};
     for (final e in groups.entries) {
       final ids = e.value;
       for (final i in ids) {
@@ -103,44 +106,57 @@ extension _Board on _Game {
                             size: w * .52, color: Colors.yellowAccent)))
               ])
             : hero;
+        final center = e.key + Offset(dx, dy - w * .025);
+        if (can) targets[i] = center;
+        final hitWidth = max(48.0, w), hitHeight = max(48.0, w * 1.13);
+        final token = SizedBox(width: w, height: w * 1.13, child: avatar);
+        final travel = moving == i && !turns.reduced
+            ? slot(corner(i), i % 4, step - 1, size: size) - center
+            : Offset.zero;
         result.add(
-          AnimatedPositioned(
+          Positioned(
             key: ValueKey(i),
-            duration: turns.reduced
-                ? Duration.zero
-                : const Duration(milliseconds: 210),
-            curve: Curves.easeOut,
-            left: e.key.dx + dx - w / 2,
-            top: e.key.dy + dy - w * .59,
-            width: w,
-            height: w * 1.13,
+            left: center.dx - hitWidth / 2,
+            top: center.dy - hitHeight / 2,
+            width: hitWidth,
+            height: hitHeight,
             child: moving == i && !turns.reduced
-                ? TweenAnimationBuilder<double>(
+                ? RepaintBoundary(
+                    child: TweenAnimationBuilder<double>(
                     key: ValueKey(step),
                     tween: Tween(begin: 0, end: pi),
                     duration: const Duration(milliseconds: 210),
                     builder: (_, v, child) => Transform.translate(
-                      offset: Offset(0, -sin(v) * unit * .34),
+                      offset: travel * (1 - v / pi) +
+                          Offset(0, -sin(v) * unit * .34),
                       child: child,
                     ),
-                    child: avatar,
-                  )
+                    child: IgnorePointer(
+                        child: RepaintBoundary(child: Center(child: token))),
+                  ))
                 : can
-                    ? tap(
-                        'Pion $i',
-                        () => turns.select(i),
-                        turns.reduced
-                            ? avatar
-                            : TweenAnimationBuilder<double>(
-                                tween: Tween(begin: 0, end: 1),
-                                duration: const Duration(milliseconds: 850),
-                                builder: (_, t, child) => Transform.translate(
-                                    offset: Offset(
-                                        0, -w * .10 * pow(sin(t * pi * 2), 2)),
-                                    child: child),
-                                child: avatar),
-                        pawnLabel(i))
-                    : IgnorePointer(child: avatar),
+                    ? _PawnTarget(
+                        id: i,
+                        centers: targets,
+                        child: tap(
+                            'Pion $i',
+                            () => turns.select(i),
+                            turns.reduced
+                                ? Center(child: token)
+                                : RepaintBoundary(
+                                    child: TweenAnimationBuilder<double>(
+                                        tween: Tween(begin: 0, end: 1),
+                                        duration:
+                                            const Duration(milliseconds: 440),
+                                        builder: (_, t, child) =>
+                                            Transform.translate(
+                                                offset: Offset(
+                                                    0, -w * .10 * sin(t * pi)),
+                                                child: child),
+                                        child: RepaintBoundary(
+                                            child: Center(child: token)))),
+                            pawnLabel(i)))
+                    : IgnorePointer(child: Center(child: token)),
           ),
         );
       }
@@ -153,6 +169,7 @@ extension _Board on _Game {
 
   Widget rollBubble(int team, {bool header = false}) {
     final top = team < 2;
+    final colorTeam = g.team(g.turn * 4);
     final left = !header || team == 0;
     return ValueListenableBuilder<int>(
         key: const ValueKey('roll-bubble'),
@@ -160,7 +177,8 @@ extension _Board on _Game {
         builder: (_, seconds, child) {
           final urgent = seconds <= 5;
           return Semantics(
-              label: 'Ketuk dadu ${names[team]}, otomatis dalam $seconds detik',
+              label:
+                  'Ketuk dadu ${names[colorTeam]}, otomatis dalam $seconds detik',
               excludeSemantics: true,
               child: CustomPaint(
                   painter: _SpeechTail(top, left),
@@ -175,7 +193,7 @@ extension _Board on _Game {
                           fit: BoxFit.scaleDown,
                           child: Row(mainAxisSize: MainAxisSize.min, children: [
                             Icon(Icons.casino_rounded,
-                                color: colors[team], size: 22),
+                                color: colors[colorTeam], size: 22),
                             const SizedBox(width: 5),
                             Text('Lempar yuk!', style: ui.title(16)),
                             const SizedBox(width: 6),
@@ -202,40 +220,6 @@ extension _Board on _Game {
         if (team == 0 || team == 3) const Spacer(),
       ]);
 
-  Widget controls() {
-    if (turns.available && !g.bot && g.pending != 0) {
-      return Row(children: [
-        for (final i in g.choices)
-          Expanded(
-              child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 3),
-                  child: tap(
-                      'Pintasan pion $i',
-                      () => turns.select(i),
-                      Container(
-                          height: 52,
-                          alignment: Alignment.center,
-                          decoration: ui.enamel(ui.mint, radius: 18),
-                          child: FittedBox(
-                              fit: BoxFit.scaleDown,
-                              child: Text('P${i % 4 + 1}',
-                                  style: ui.title(20, Colors.white)))),
-                      pawnLabel(i))))
-      ]);
-    }
-    if (turns.canRoll) {
-      final team = g.team(g.turn * 4);
-      return team < 2 ? const SizedBox.shrink() : alignedBubble(team);
-    }
-    return Container(
-        height: 54,
-        alignment: Alignment.center,
-        decoration: ui.enamel(ui.navy),
-        child: FittedBox(
-            child: Text(turns.hint.isEmpty ? 'Menunggu…' : turns.hint,
-                style: ui.title(18, Colors.white))));
-  }
-
   Offset flightSource(double size) {
     final from =
         diceKeys[g.turn].currentContext?.findRenderObject() as RenderBox?;
@@ -244,13 +228,14 @@ extension _Board on _Game {
       return to
           .globalToLocal(from.localToGlobal(from.size.center(Offset.zero)));
     }
-    final team = g.team(g.turn * 4);
+    final team = corner(g.turn * 4);
     return Offset(team == 0 || team == 3 ? 0 : size, team < 2 ? 0 : size);
   }
 
   Widget board() {
     final team = names[g.team(g.turn * 4)];
     final id = turns.rollId;
+    final activeCorner = corner(g.turn * 4);
     final status = busy
         ? 'Giliran $team'
         : g.bot
@@ -280,14 +265,13 @@ extension _Board on _Game {
                             child: Padding(
                                 padding:
                                     const EdgeInsets.symmetric(horizontal: 6),
-                                child: !separateBubble &&
-                                        turns.canRoll &&
-                                        g.team(g.turn * 4) < 2
+                                child: !separateBubble && turns.canRoll && activeCorner < 2
                                     ? Align(
-                                        alignment: g.turn == 0
+                                        alignment: activeCorner == 0
                                             ? Alignment.centerLeft
                                             : Alignment.centerRight,
-                                        child: rollBubble(g.turn, header: true))
+                                        child: rollBubble(activeCorner,
+                                            header: true))
                                     : Semantics(
                                         liveRegion: true,
                                         container: true,
@@ -309,7 +293,8 @@ extension _Board on _Game {
                                             child: FittedBox(
                                                 fit: BoxFit.scaleDown,
                                                 child: Text(status,
-                                                    style: ui.title(17, Colors.white))))))),
+                                                    style: ui.title(
+                                                        17, Colors.white))))))),
                         nav('Pengaturan', Icons.settings_rounded,
                             () => open('settings'))
                       ]),
@@ -327,50 +312,54 @@ extension _Board on _Game {
                             if (separateBubble)
                               SizedBox(
                                   height: 54,
-                                  child: turns.canRoll && g.team(g.turn * 4) < 2
-                                      ? alignedBubble(g.turn)
+                                  child: turns.canRoll && activeCorner < 2
+                                      ? alignedBubble(activeCorner)
                                       : null),
-                            badges(0, g.count == 2 ? 4 : 1),
+                            badges(g.count == 2 ? 1 : 2, 3),
                             gap,
                             Flexible(
                                 child: ui.IslandBoard(
-                                    overlay: (size) => Stack(
-                                            clipBehavior: Clip.none,
-                                            key: gridKey,
-                                            children: [
-                                              ...pieces(size),
-                                              if (turns.flight != null)
-                                                Positioned.fill(
-                                                    child: ui.DiceFlight(
-                                                        key: ValueKey(
-                                                            'roll-$id'),
-                                                        origin:
-                                                            flightSource(size),
-                                                        result: turns.flight!,
-                                                        onImpact: () =>
-                                                            turns.impact(id),
-                                                        onLanded: () =>
-                                                            turns.land(id))),
-                                              if (g.pending == 6 &&
-                                                  !turns.reduced &&
-                                                  !busy &&
-                                                  !g.bot)
-                                                const Positioned.fill(
-                                                    child: IgnorePointer(
-                                                        child: PartyBurst()))
-                                            ]))),
+                                    quarterTurns: 2,
+                                    overlay: (size) => ListenableBuilder(
+                                        listenable: turns.stepFrames,
+                                        builder: (_, child) => Stack(
+                                                clipBehavior: Clip.none,
+                                                key: gridKey,
+                                                children: [
+                                                  ...pieces(size),
+                                                  if (turns.flight != null)
+                                                    Positioned.fill(
+                                                        child: ui.DiceFlight(
+                                                            key: ValueKey(
+                                                                'roll-$id'),
+                                                            origin:
+                                                                flightSource(
+                                                                    size),
+                                                            result:
+                                                                turns.flight!,
+                                                            onImpact: () =>
+                                                                turns
+                                                                    .impact(id),
+                                                            onLanded: () =>
+                                                                turns
+                                                                    .land(id))),
+                                                  if (g.pending == 6 &&
+                                                      !turns.reduced &&
+                                                      !busy &&
+                                                      !g.bot)
+                                                    const Positioned.fill(
+                                                        child: IgnorePointer(
+                                                            child:
+                                                                PartyBurst()))
+                                                ])))),
                             gap,
-                            badges(3, g.count == 2 ? 1 : 2),
+                            badges(g.count == 2 ? 4 : 1, 0),
                             gap,
                             SizedBox(
                                 height: 54,
-                                child: Center(
-                                    child: ConstrainedBox(
-                                        constraints: BoxConstraints(
-                                            maxWidth: turns.canRoll
-                                                ? box.maxWidth
-                                                : 390),
-                                        child: controls())))
+                                child: turns.canRoll && activeCorner >= 2
+                                    ? alignedBubble(activeCorner)
+                                    : null)
                           ]))
                     ]));
               }))),
@@ -410,4 +399,40 @@ class _SpeechTail extends CustomPainter {
 
   @override
   bool shouldRepaint(_SpeechTail old) => top != old.top || left != old.left;
+}
+
+// Nearby 48 dp touch areas overlap. Route each point to the closest legal pawn.
+class _PawnTarget extends SingleChildRenderObjectWidget {
+  final int id;
+  final Map<int, Offset> centers;
+  const _PawnTarget(
+      {required this.id, required this.centers, required super.child});
+  @override
+  _PawnHitBox createRenderObject(BuildContext context) =>
+      _PawnHitBox(id, centers);
+  @override
+  void updateRenderObject(BuildContext context, _PawnHitBox box) {
+    box.id = id;
+    box.centers = centers;
+  }
+}
+
+class _PawnHitBox extends RenderProxyBox {
+  int id;
+  Map<int, Offset> centers;
+  _PawnHitBox(this.id, this.centers);
+  @override
+  bool hitTest(BoxHitTestResult result, {required Offset position}) {
+    if (!size.contains(position)) return false;
+    final delta = position - size.center(Offset.zero);
+    final point = centers[id]! + delta;
+    for (final other in centers.entries) {
+      if (other.key == id) continue;
+      final d = point - other.value;
+      if (d.dx.abs() < 24 &&
+          d.dy.abs() < 24 &&
+          d.distanceSquared < delta.distanceSquared) return false;
+    }
+    return super.hitTest(result, position: position);
+  }
 }

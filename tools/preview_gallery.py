@@ -5,7 +5,7 @@ from pathlib import Path
 
 root = Path('build')
 labels = dict(intro='Splash', menu='Menu utama', mode='Pilih mode', settings='Pengaturan',
-              help='Bantuan', board='Papan', dice='Lempar dadu', choose='Pilih pion',
+              help='Bantuan', board='Papan', duel='Dua pemain', dice='Lempar dadu', choose='Pilih pion',
               pause='Jeda', options='Pengaturan permainan', confirm='Konfirmasi', win='Kemenangan', daily='Absen harian',reward='Hadiah hari 14',update='Wajib update · simulasi',timer='Hitung mundur',burst='Bonus enam',from0='Dari biru',land='Mendarat di tengah',from1='Dari merah',from2='Dari emas',from3='Dari hijau',bubble1='Giliran merah',bubble2='Giliran emas',bubble3='Giliran hijau')
 
 
@@ -21,12 +21,15 @@ def collect(folder):
 
 
 current = collect(root / 'preview')
-old = collect(root / 'preview-before-bubble')
+old = collect(root / 'preview-before-trophy')
 archive = {k: v for k, v in old.items() if v != current[k]}
 archive.update({k: None for k in current if k not in old})
 refs = {p.stem: embed(p) for p in sorted(Path('assets/images').glob('*.webp'))}
 refs.update({f'Pengaturan {i}': embed(p) for i, p in enumerate(sorted(Path('referensi').glob('*.webp')), 1)})
 refs['Mask ikon'] = embed(root / 'preview/360-masks.png')
+pop=embed(Path('assets/confetti-loop.webp'))
+cup=embed(Path('assets/Piala.png'))
+audio='data:audio/mpeg;base64,'+base64.b64encode(Path('docs/preview.mp3').read_bytes()).decode()
 page = """<!doctype html><html lang="id"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ludo Games · Galeri Azurium</title>
@@ -41,6 +44,10 @@ button{cursor:pointer}dialog{background:transparent;border:0;padding:0}dialog::b
 dialog img{max-height:90vh;object-fit:contain;cursor:zoom-out}nav{text-align:center;margin:18px 0}
 </style>
 <small>AZURIUM DIGITAL STUDIO</small><h1>Ludo Games</h1>
+<h2>Piala dan konfeti</h2>
+<div style="background:#e7f0ff url('POP_URL') center/cover;width:min(100%,340px);border-radius:22px;text-align:center"><img src="CUP_URL" alt="Piala" style="width:auto;height:138px;margin:8px"></div>
+<p>Musik menu, musik permainan, lalu efek suara dan pop kemenangan</p>
+<audio controls preload="none" src="SOUND_URL"></audio>
 <p>Lemparan dari kartu pemain ke tengah papan · Durasi 1.150 ms · Render Flutter Test</p>
 <nav><button id="play">▶ Putar kedua lemparan</button><button id="still">Bandingkan pada 370 ms</button></nav>
 <section id="pair"><figure><figcaption>Sebelumnya</figcaption><img id="a" alt="Dadu lama"></figure>
@@ -59,11 +66,11 @@ el('screens').innerHTML=Object.entries(labels).filter(([key])=>data[el('size').v
 el('size').onchange=el('version').onchange=gallery;gallery();
 el('refs').innerHTML=Object.entries(refs).map(([name,url])=>card(name,url)).join('');
 let timer;
-function draw(i){el('slider').value=i??9;el('a').src=i==null?old['360-dice']:old.frames[Math.min(22,Math.round(i*50/40))];el('b').src=i==null?now['360-dice']:now.frames[i]}
+function draw(i){el('slider').value=i??9;el('a').src=i==null?old['360-dice']:old.frames[i];el('b').src=i==null?now['360-dice']:now.frames[i]}
 draw();el('play').onclick=()=>{clearInterval(timer);let i=0;draw(i);timer=setInterval(()=>{if(++i>=23)clearInterval(timer);else draw(i)},50)};
 el('still').onclick=()=>{clearInterval(timer);draw()};el('slider').oninput=e=>{clearInterval(timer);draw(+e.target.value)};
 document.onclick=e=>{if(el('zoom').open)el('zoom').close();else if(e.target.tagName==='IMG'){el('zoom').firstChild.src=e.target.src;el('zoom').showModal()}};
 </script></html>"""
 output = root / 'Galeri-Ludo.html'
-output.write_text(page.replace('=DATA,', '=' + json.dumps([labels, current, archive, refs]) + ','), encoding='utf-8')
+output.write_text(page.replace('POP_URL',pop).replace('CUP_URL',cup).replace('SOUND_URL',audio).replace('=DATA,', '=' + json.dumps([labels, current, archive, refs]) + ','), encoding='utf-8')
 print(output, output.stat().st_size)

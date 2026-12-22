@@ -27,7 +27,7 @@ def group(name):
         return 'DEX'
     if name.startswith('res/') or name.endswith('.arsc'):
         return 'resources'
-    if name.endswith(('.ogg', '.wav')):
+    if name.endswith(('.ogg', '.wav', '.mp3')):
         return 'audio'
     if name.endswith('.webp'):
         return 'images'
@@ -53,7 +53,7 @@ def inspect(apk, abi):
             name = entry.filename
             if name.startswith('lib/'):
                 abis.add(name.split('/')[1])
-            if name.endswith(('.mp3', '.jks', '.keystore')) or '/referensi/' in name:
+            if name.endswith(('.mp4', '.jks', '.keystore')) or '/referensi/' in name:
                 raise ValueError(f'Unexpected file: {name}')
             totals[group(name)] += entry.compress_size
         if abis != {abi}:
@@ -62,8 +62,9 @@ def inspect(apk, abi):
         ui = Path('packages/azurium_ui/assets')
         assets = [p for p in ui.rglob('*') if p.is_file()]
         assets.extend(Path(f'assets/images/{name}.webp') for name in ['splash', 'menu'])
-        assets.extend(Path('assets/audio/bgm').glob('*.ogg'))
-        cues = 'click capture defeat finish six step0 step1 step2 victory'.split()
+        assets.extend(map(Path, ['assets/Piala.png','assets/confetti-loop.webp',
+                                'assets/audio/bgm/bgm.mp3','assets/audio/sfx/confetti-pop-sound.mp3']))
+        cues = 'click finish six step0 step1 step2'.split()
         assets.extend(Path(f'assets/audio/sfx/{cue}.wav') for cue in cues)
         for asset in assets:
             if archive.read(base + asset.as_posix()) != asset.read_bytes():

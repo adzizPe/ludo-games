@@ -22,13 +22,13 @@ flutter:
   assets:
     - assets/images/splash.webp
     - assets/images/menu.webp
-    - assets/audio/bgm/
+    - assets/Piala.png
+    - assets/confetti-loop.webp
+    - assets/audio/bgm/bgm.mp3
+    - assets/audio/sfx/confetti-pop-sound.mp3
     - assets/audio/sfx/click.wav
     - assets/audio/sfx/step0.wav
     - assets/audio/sfx/step1.wav
     - assets/audio/sfx/step2.wav
-    - assets/audio/sfx/capture.wav
     - assets/audio/sfx/six.wav
     - assets/audio/sfx/finish.wav
-    - assets/audio/sfx/victory.wav
-    - assets/audio/sfx/defeat.wav

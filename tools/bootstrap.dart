@@ -65,7 +65,13 @@ void installLauncher(String root) {
 ''');
   final art = File('$main/res/drawable-xxxhdpi/launcher_art.png');
   art.parent.createSync(recursive: true);
-  File('$main/res/mipmap-xxxhdpi/ic_launcher.png').copySync(art.path);
+  File('packages/azurium_ui/launcher/master.png').copySync(art.path);
+  final splashIcon = File('$main/res/drawable-v31/launch_icon.xml');
+  splashIcon.parent.createSync(recursive: true);
+  splashIcon.writeAsStringSync('''
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:inset="15%" android:drawable="@mipmap/ic_launcher" />
+''');
   for (final variant in ['values', 'values-night']) {
     final styles = File('$main/res/$variant/styles.xml');
     final base = styles
@@ -79,7 +85,7 @@ void installLauncher(String root) {
         '''@drawable/launch_background</item>
         <item name="android:windowSplashScreenBackground">@color/launch_blue</item>
         <item name="android:windowSplashScreenIconBackgroundColor">@color/launch_blue</item>
-        <item name="android:windowSplashScreenAnimatedIcon">@mipmap/ic_launcher</item>'''));
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/launch_icon</item>'''));
   }
 }
 

@@ -1,5 +1,11 @@
 # Ukuran APK Ludo Games
 
+## Universal 0.2.0+4004
+
+APK internal berukuran 24.438.603 byte, turun 47,4% dari 46.474.123 byte pada 4003. APK memuat arm64-v8a, armeabi-v7a dan x86_64. Pustaka native dikompresi untuk distribusi APK dan diekstrak saat pemasangan. Penghematan ini berlaku untuk berkas unduhan. Ukuran terpasang belum diukur.
+
+SHA-256 `ae2c1e72b7a2fe253fbce8776534d56ddb74ad1a452ba7d45b690be5af917150`.
+
 ## Kepulauan Langit • Release per ABI
 
 Flutter 3.35.7, versi 0.2.0+2. Hasil ada di build/app/outputs/flutter-apk/ beserta SHA256SUMS. Kunci debug digunakan untuk pengujian internal.

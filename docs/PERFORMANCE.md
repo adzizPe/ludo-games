@@ -20,4 +20,14 @@ Gunakan perangkat pengujian tanpa progres penting. Flutter drive dapat mencopot 
 
 Press mulai mengecil saat pointer menyentuh kontrol. Aksi menunggu ketukan yang sah. Tes widget memeriksa perubahan skala pada pump pertama di dalam ListView dan pembatalan saat menggulir. Tes ini tidak mengukur latensi layar fisik.
 
-Setelah frame pertama, menu dan mahkota masuk cache secara berurutan. Splash 1,85 detik tidak menunggu seluruh aset. Profil ulang pada perangkat diperlukan untuk menilai target 16,67 ms per frame dan waktu mulai dingin.
+Setelah frame pertama, menu dan mahkota masuk cache secara berurutan. Splash 900 ms tidak menunggu seluruh aset. Profil ulang pada perangkat diperlukan untuk menilai target 16,67 ms per frame dan waktu mulai dingin.
+
+## Navigasi langsung
+
+Tampilan menu dan papan digunakan kembali selama perubahan panel. Tanpa transisi silang, panel lama dilepas saat panel baru ditampilkan. Saat jendela aktif, Android menerima preferensi refresh rate hingga 120 Hz jika tersedia pada resolusi yang sama. Sistem tetap menentukan mode layar.
+
+Profil integration_test/android_test.dart mencatat jumlah frame UI dan raster di atas 16.667 dan 8.333 mikrodetik. Untuk menilai target respons 10–20 ms, ukur juga jarak antara sentuhan dan perubahan visual pada HP. Waktu build widget saja tidak mengukur latensi ini.
+
+## Gerakan pion dan angka enam
+
+Satu petak tetap memakai 230 ms, termasuk 210 ms gerakan visual. Transform.translate menggeser pion tanpa animasi tata letak seluruh papan. Langkah antara memicu pembaruan lapisan pion saja. Saat ada pilihan sah, giliran manusia terbuka segera setelah dadu mendarat tanpa timer 120 ms. Efek enam memakai 18 partikel dan satu gerakan singkat pada pion. Uji waktu frame secara terpisah dari durasi langkah. Target maksimum 20 ms per frame saat melangkah belum diukur di HP.

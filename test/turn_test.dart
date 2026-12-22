@@ -92,6 +92,34 @@ void main() {
     expect(dice.calls, 1);
     expect(MatchState.load(saved).pending, 6);
   });
+  testWidgets('Six is selectable as soon as the die lands', (tester) async {
+    final turns = TurnController(Six(), (_) {}, (_) {})
+      ..start(MatchState(2, false));
+    turns.human();
+    turns.land(turns.rollId);
+    await tester.pump();
+    expect(turns.available, isTrue);
+    expect(turns.game.choices, [0, 1, 2, 3]);
+    turns.dispose();
+  });
+  testWidgets('Intermediate steps update only the pawn layer', (tester) async {
+    final state = MatchState(2, false);
+    state.pos[0] = 0;
+    state.roll(3);
+    final turns = TurnController(Six(), (_) {}, (_) {})..start(state);
+    var redraws = 0;
+    turns.addListener(() => redraws++);
+    turns.select(0);
+    for (final step in [1, 2, 3]) {
+      expect(turns.step, step);
+      expect(redraws, 1);
+      await tester.pump(const Duration(milliseconds: 230));
+    }
+    expect(turns.stepFrames.value, 2);
+    expect(state.pos[0], 3);
+    expect(redraws, 2);
+    turns.dispose();
+  });
   testWidgets('Two taps draw once and commit a move once', (tester) async {
     final dice = CountingRandom();
     final saves = <Map<String, dynamic>>[];
@@ -131,7 +159,7 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
   });
   test(
-    'Bot prefers finish, then a capture, and rejects moves without dice',
+    'Bot prefers finish, then progress, and rejects moves without dice',
     () {
       final g = MatchState(4, true);
       expect(g.best, throwsStateError);
@@ -139,7 +167,7 @@ void main() {
       g.roll(1);
       expect(g.best(), 0);
       g.pos[0] = 47;
-      expect(g.best(), 1);
+      expect(g.best(), 3);
     },
   );
   test(

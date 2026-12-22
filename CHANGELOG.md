@@ -1,5 +1,18 @@
 # Riwayat
 
+## Petak aman dan kemenangan • Belum dirilis
+
+- Pion berbagai tim dapat berbagi petak dan melanjutkan permainan dari simpanan.
+- Pemilihan pion langsung aktif setelah dadu mendarat. Animasi langkah memakai transformasi dan hanya memperbarui lapisan pion di langkah antara.
+- Musik baru terus berputar dengan volume otomatis. Piala dan konfeti transparan muncul pada kemenangan dengan satu bunyi pop.
+- Tombol Mengerti pada absensi tanpa ikon dan teks hadiah hari ke-14 diperbarui.
+
+## Navigasi langsung dan papan • Belum dirilis
+
+- Panel Bantuan dan menu langsung berganti. Splash menggunakan 900 ms. Android menerima preferensi hingga 120 Hz.
+- Pemain utama di kanan bawah. Ketuk pion langsung, termasuk saat bertumpuk. Bilah aksi dan status di bawah papan serta centang Mengerti dihapus.
+- Ikon adaptif memakai sumber asli, ikon pembuka lebih kecil, dan APK memakai kompresi pustaka native.
+
 ## Respons sentuhan dan giliran • Belum dirilis
 
 - Latar awal Android biru tua, ikon adaptif dan putaran titik splash selama 1,85 detik.

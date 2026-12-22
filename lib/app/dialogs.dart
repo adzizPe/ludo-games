@@ -1,7 +1,7 @@
 part of 'game.dart';
 
 extension _Dialogs on _Game {
-  Widget button(String title, IconData icon, Color color, VoidCallback action,
+  Widget button(String title, IconData? icon, Color color, VoidCallback action,
           {String? id}) =>
       ui.Jewel(title, icon, color, action, click, actionId: id);
 
@@ -100,15 +100,14 @@ extension _Dialogs on _Game {
                           ],
                           if (current == 'help') ...[
                             instruction(Icons.casino_rounded,
-                                'Ketuk dadu di kartu pemain atau Lempar sekarang. Setelah 30 detik dadu dilempar otomatis. Angka 6 mengeluarkan pion dari markas dan memberi giliran tambahan.'),
+                                'Ketuk dadu pada kartu pemain aktif. Setelah 30 detik dadu dilempar otomatis. Saat mendapat 6, pilih pion untuk keluar atau maju. Kamu mendapat giliran tambahan.'),
                             instruction(Icons.touch_app_rounded,
-                                'Pilih pion bercahaya atau tombol P1–P4. Pion bergerak searah jarum jam.'),
+                                'Ketuk langsung pion yang bersinar. Pion bergerak searah jarum jam.'),
                             instruction(Icons.star_rounded,
-                                'Mendarat di petak lawan mengirim pionnya pulang. Petak berbintang dan petak awal aman.'),
+                                'Pion boleh berbagi petak dengan lawan. Semua pion tetap aman dan bisa melanjutkan perjalanan.'),
                             instruction(Icons.emoji_events_rounded,
                                 'Bawa keempat pion ke segitiga tengah dengan angka pas untuk menang.'),
-                            button(
-                                'Mengerti', Icons.check_rounded, ui.mint, back),
+                            button('Mengerti', null, ui.mint, back),
                           ],
                           if (current == 'pause') ...[
                             note(

@@ -27,7 +27,7 @@ class _Artwork extends StatelessWidget {
 
 class OriginalSplash extends StatelessWidget {
   const OriginalSplash({super.key});
-  static const duration = Duration(milliseconds: 1850);
+  static const duration = Duration(milliseconds: 900);
   static const _dots = _Artwork('splash', Rect.fromLTWH(403, 1264, 106, 106));
   static const _sky = _Artwork('splash', Rect.fromLTWH(0, 0, 900, 92));
   static const _art = _Artwork('splash', Rect.fromLTWH(0, 92, 900, 1172));
@@ -150,7 +150,7 @@ class OriginalSplash extends StatelessWidget {
                                           ? Duration.zero
                                           : OriginalSplash.duration,
                                       tween: Tween(
-                                          begin: 0, end: reduced ? 0 : 2.3),
+                                          begin: 0, end: reduced ? 0 : 1.15),
                                       builder: (_, turns, child) =>
                                           RotationTransition(
                                               key: const ValueKey(

@@ -202,7 +202,7 @@ BoxDecoration enamel(Color tone, {double radius = 28}) => BoxDecoration(
 
 class Jewel extends StatelessWidget {
   final String label;
-  final IconData icon;
+  final IconData? icon;
   final Color color;
   final VoidCallback action, click;
   final String? actionId, description;
@@ -223,23 +223,26 @@ class Jewel extends StatelessWidget {
                   horizontal: compact ? 6 : 10, vertical: 6),
               decoration: enamel(color),
               child: Row(children: [
-                SizedBox(
-                    width: compact ? 24 : 42,
-                    child: Icon(label == 'Bantuan' ? Icons.help_rounded : icon,
-                        color: Colors.white,
-                        size: compact ? 22 : 34,
-                        shadows: [
-                          Shadow(
-                              color: edge(color),
-                              blurRadius: 3,
-                              offset: const Offset(0, 2))
-                        ])),
-                const SizedBox(width: 4),
+                if (icon != null) ...[
+                  SizedBox(
+                      width: compact ? 24 : 42,
+                      child: Icon(
+                          label == 'Bantuan' ? Icons.help_rounded : icon,
+                          color: Colors.white,
+                          size: compact ? 22 : 34,
+                          shadows: [
+                            Shadow(
+                                color: edge(color),
+                                blurRadius: 3,
+                                offset: const Offset(0, 2))
+                          ])),
+                  const SizedBox(width: 4)
+                ],
                 Expanded(
                     child: Text(label,
                         textAlign: TextAlign.center,
                         style: embossed(compact ? 15 : 20, edge(color)))),
-                if (!compact)
+                if (!compact && icon != null)
                   SizedBox(
                       width: label == 'Main Online' ? 28 : 18,
                       child: label == 'Main Online'

@@ -46,6 +46,8 @@ void main() {
           await (FontLoader(font.key)..addFont(rootBundle.load(font.value)))
               .load();
         }
+        await precacheImage(
+            const AssetImage('assets/Piala.png'), boundary.currentContext!);
         for (final name in ['splash', 'menu']) {
           await precacheImage(
               AssetImage('assets/images/$name.webp'), boundary.currentContext!);
@@ -64,7 +66,7 @@ void main() {
               key: boundary,
               child: Game(prefs,
                   dailyLogin: true, audio: FakeAudio(), random: Six()))));
-      await tester.pump(const Duration(milliseconds: 900));
+      await tester.pump(const Duration(milliseconds: 450));
       await capture('intro');
       await tester.pump(const Duration(seconds: 1));
       await tester.pumpAndSettle();
@@ -120,7 +122,7 @@ void main() {
       await capture('burst');
       await tester.pumpAndSettle();
       await capture('choose');
-      expect(action('Pintasan pion 3'), findsOneWidget);
+      expect(action('Pion 3'), findsOneWidget);
       await press(tester, 'Pengaturan');
       await capture('options');
       final exit = action('Simpan & keluar');
@@ -136,18 +138,25 @@ void main() {
       game.roll(1);
       await prefs.setString('match', jsonEncode(game.data()));
       await press(tester, 'Lanjutkan');
-      await tester.tap(action('Pintasan pion 3'));
+      await tester.tap(action('Pion 3'));
       await tester.pump(const Duration(milliseconds: 250));
       await tester.pump(const Duration(milliseconds: 260));
       await tester.pump(const Duration(milliseconds: 380));
+      await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 120)));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 50));
       await capture('win');
-      await tester.pumpAndSettle();
       expect(find.text('Biru menang!'), findsOneWidget);
 
       for (int player = 1; player < 4; player++) {
         final other = MatchState(4, false)..turn = player;
         await prefs.setString('match', jsonEncode(other.data()));
-        if (player == 1) await press(tester, 'Menu');
+        if (player == 1) {
+          await tester.ensureVisible(action('Menu'));
+          await tester.tap(action('Menu'));
+          await tester.pumpAndSettle();
+        }
         await press(tester, 'Lanjutkan');
         await capture('bubble$player');
         await tester.tap(action('Lempar dadu'));
@@ -159,6 +168,11 @@ void main() {
         await tester.pumpAndSettle();
         await press(tester, 'Kembali');
       }
+      final duel = MatchState(2, false);
+      await prefs.setString('match', jsonEncode(duel.data()));
+      await press(tester, 'Lanjutkan');
+      await capture('duel');
+      await press(tester, 'Kembali');
       for (final update in [false, true]) {
         await prefs.setString('daily.v1', '20010101/13');
         await tester.pumpWidget(MaterialApp(
@@ -175,8 +189,7 @@ void main() {
         await capture(update ? 'update' : 'reward');
       }
       if (size.width == 360) {
-        final icon = FileImage(File(
-            'packages/azurium_ui/launcher/res/mipmap-xxxhdpi/ic_launcher.png'));
+        final icon = FileImage(File('packages/azurium_ui/launcher/master.png'));
         await tester
             .runAsync(() => precacheImage(icon, boundary.currentContext!));
         await tester.pumpWidget(RepaintBoundary(

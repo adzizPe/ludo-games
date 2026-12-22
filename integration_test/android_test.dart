@@ -69,7 +69,11 @@ void main() {
         'cycles': fresh ? 10 : 0,
         'frames': frames.length,
         'slowUi': ui,
-        'slowRaster': raster
+        'slowRaster': raster,
+        'slowUi120':
+            frames.where((f) => f.buildDuration.inMicroseconds > 8333).length,
+        'slowRaster120':
+            frames.where((f) => f.rasterDuration.inMicroseconds > 8333).length
       };
       debugPrint('Ludo profile ${binding.reportData}');
     }

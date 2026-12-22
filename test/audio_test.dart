@@ -84,31 +84,33 @@ void main() {
     audio.volumes(.5, .25);
     await audio.scene('terrace');
     await audio.scene('table');
-    expect(players.first.events, [
-      'stop',
-      'loop',
-      'audio/bgm/terrace.ogg',
-      'pause',
-      'resume',
-      'stop',
-      'loop',
-      'audio/bgm/table.ogg'
-    ]);
-    expect(players.first.levels, [.32, .16, .105]);
+    expect(
+        players.first.events, ['loop', 'audio/bgm/bgm.mp3', 'pause', 'resume']);
+    expect(players.first.levels, [.64, .32, .08]);
     for (int i = 0; i < 4; i++) {
       await audio.play('step');
     }
     expect(players.skip(1).map((p) => p.events.last), [
       for (final i in [0, 1, 2, 0]) 'assets/audio/sfx/step$i.wav'
     ]);
-    expect(players[1].levels.single, .095);
+    expect(players[1].levels.single, .16);
     await audio.play('dice');
     await audio.play('tap');
-    expect(players[1].levels.last, .18);
+    expect(players[1].levels.last, .23);
     expect(players[1].audioCache.prefix, isEmpty);
     const base = 'packages/azurium_ui/assets/audio/sfx/ui';
     expect(players[1].events.last, '$base/roll.wav');
     expect(players[2].events.last, 'assets/audio/sfx/click.wav');
+    await audio.play('victory');
+    expect(players[3].events.last, 'assets/audio/sfx/confetti-pop-sound.mp3');
+  });
+  test('Gameplay effects stay boosted without music', () async {
+    await audio.play('tap');
+    audio.gameplay = true;
+    await audio.scene(null);
+    await audio.play('tap');
+    expect(players[2].levels.single, greaterThan(players[1].levels.single));
+    expect(players.first.events, isEmpty);
   });
   test('Mute invalidates pending cues even when a voice is still stopping',
       () async {

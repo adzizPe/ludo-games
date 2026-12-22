@@ -1,5 +1,17 @@
 # Audit stabilisasi Ludo Games
 
+## Petak aman dan piala
+
+Tes awal mendapati dua pion lawan kembali ke markas dan pilihan setelah mendarat belum tersedia. Perubahan mengizinkan tumpukan campuran di semua petak, termasuk saat memuat ulang. Bot memakai progres, bonus keluar markas dan finis. Simpanan versi 1 dan tanpa versi tetap terbaca. Versi lama yang masih melarang tumpukan campuran tidak dapat membaca semua simpanan baru.
+
+Analyzer bersih, 52 tes aplikasi dan tiga render lulus. Simulasi 300 dan 10.000 pertandingan selesai. Pemeriksaan audio memverifikasi berkas baru. Animasi hasil konversi video mempunyai 120 frame RGBA dan pengulangan tanpa batas. Tampilan piala dan absensi ditinjau pada render Flutter. Pengujian fisik waktu frame dan suara belum tersedia karena ADB tidak mendeteksi perangkat. Teks hadiah tambahan belum terhubung ke sistem pemberian hadiah.
+
+## Navigasi langsung dan APK universal 4004
+
+Rekaman 720 × 1280 selama 105,58 detik menunjukkan pengaturan, bantuan dan bilah aksi saat bermain. Rata-rata 15,8 frame per detik pada rekaman tidak cukup untuk mengukur respons 10–20 ms. Tes sebelum perbaikan masih menemukan Musik setelah satu frame pembukaan Bantuan. Setelah perubahan, tes satu frame lulus untuk Bantuan, pengaturan dan kembali ke menu. Tes tambahan memeriksa Pemain 1 di bawah, pilihan langsung dan pion bertumpuk.
+
+Analyzer aplikasi dan paket bersih. Lulus 49 tes aplikasi, 4 tes paket, 3 render, 300 simulasi dan pemeriksaan audio. LCOV aplikasi 1.183 dari 1.233 baris. APK universal internal lolos pemeriksaan tanda tangan, tiga ABI, identitas, arsip, aset dan batas ukuran. Piksel RGB ikon 1254 × 1254 sesuai master. ADB tanpa perangkat. Tampilan splash sistem, instalasi, TalkBack dan frame timing 60/120 Hz masih memerlukan pengujian fisik.
+
 ## Respons tombol dan pilihan pion
 
 Sebelum perbaikan, skala tombol di ListView tetap 1,0 pada 16 ms setelah sentuhan. Tes sekarang memeriksa perubahan pada frame pertama dan memastikan guliran tidak memicu klik. Tes lain menunggu 35 detik saat empat pion di markas atau dua pion di jalur tersedia dan memeriksa hanya pion pilihan yang bergerak. Tes bot memeriksa posisi lama setelah 200 ms dan posisi baru pada 230 ms.

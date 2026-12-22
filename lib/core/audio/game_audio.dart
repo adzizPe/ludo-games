@@ -9,12 +9,14 @@ abstract interface class GameAudio {
 }
 
 abstract interface class VolumeControl {
+  set gameplay(bool value);
   void volumes(double music, double sound);
 }
 
 class TableAudio implements GameAudio, VolumeControl {
   static const _ui = 'packages/azurium_ui/assets/audio/sfx/ui';
   static const _click = 'assets/audio/sfx/click.wav', _roll = '$_ui/roll.wav';
+  static const _pop = 'assets/audio/sfx/confetti-pop-sound.mp3';
   TableAudio() : this.withPlayers(AudioPlayer.new, preload: true);
 
   @visibleForTesting
@@ -32,14 +34,14 @@ class TableAudio implements GameAudio, VolumeControl {
     }
     if (!preload) return;
     _guard(() async {
-      await cache.loadAll([_click, _roll, 'assets/audio/sfx/step0.wav']);
+      await cache.loadAll([_click, _roll, _pop, 'assets/audio/sfx/step0.wav']);
     });
   }
   double _bgm = 1, _sfx = 1;
   int _epoch = 0;
   static const _channels = 4;
   final _effects = List.generate(_channels, (_) => Future<void>.value());
-  double _level(String? track) => (track == 'table' ? .21 : .32) * _bgm;
+  double _level(String? track) => (track == 'table' ? .16 : .64) * _bgm;
   @override
   void volumes(double music, double sound) {
     _bgm = music;
@@ -57,6 +59,9 @@ class TableAudio implements GameAudio, VolumeControl {
   final _variants = <String, int>{};
   Future<void> _queue = Future.value();
   String? _track;
+  bool _playing = false;
+  @override
+  bool gameplay = false;
   int _index = 0;
   bool _closed = false;
 
@@ -70,24 +75,34 @@ class TableAudio implements GameAudio, VolumeControl {
 
   @override
   Future<void> scene(String? track) {
+    if (track != null) gameplay = track == "table";
     _queue = _queue.then(
       (_) => _guard(() async {
         if (track == null) {
-          await _music.pause();
-        } else if (_track == track) {
-          await _music.resume();
+          if (_playing) await _music.pause();
+          _playing = false;
         } else {
-          await _music.stop();
-          await _music.setReleaseMode(ReleaseMode.loop);
-          await _music.play(
-            AssetSource('audio/bgm/$track.ogg'),
-            volume: _level(track),
-          );
+          if (_track == null) {
+            await _music.setReleaseMode(ReleaseMode.loop);
+            await _music.play(AssetSource('audio/bgm/bgm.mp3'),
+                volume: _level(track));
+          } else {
+            if (_track != track) await _music.setVolume(_level(track));
+            if (!_playing) await _music.resume();
+          }
           _track = track;
+          _playing = true;
         }
       }),
     );
     return _queue;
+  }
+
+  double _gain(String cue) {
+    if (cue == 'victory') return 1;
+
+    if (cue == 'step' || cue == 'tap') return gameplay ? .64 : .38;
+    return gameplay ? .92 : .72;
   }
 
   @override
@@ -109,12 +124,13 @@ class TableAudio implements GameAudio, VolumeControl {
         if (_closed || epoch != _epoch) return;
         await voice.play(
           AssetSource(switch (cue) {
+            'victory' => _pop,
             'tap' => _click,
             'dice' => _roll,
             _ => 'assets/audio/sfx/$file.wav',
           }),
           mode: PlayerMode.lowLatency,
-          volume: (cue == 'step' || cue == 'tap' ? .38 : .72) * _sfx,
+          volume: _gain(cue) * _sfx,
         );
       }),
     );
