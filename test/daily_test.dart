@@ -50,6 +50,7 @@ void main() {
     await tester.pumpWidget(MaterialApp(
         home: Game(p,
             audio: FakeAudio(),
+            dailyLogin: true,
             checkUpdate: () async => available,
             openStore: () async {
               visits++;
@@ -66,5 +67,7 @@ void main() {
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
     await tester.pumpAndSettle();
     expect(find.text('Wajib update'), findsNothing);
+    expect(action('Tutup absensi'), findsOneWidget);
+    expect(Attendance.read(p.get(Attendance.key)).count, 1);
   });
 }

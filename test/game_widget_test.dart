@@ -53,7 +53,8 @@ void main() {
       final start = angle();
       await tester.pump(const Duration(milliseconds: 250));
       expect(angle(), reduced ? equals(start) : greaterThan(start));
-      await tester.pump(const Duration(milliseconds: 1600));
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(action('Mulai'), findsOneWidget);
       await tester.pumpAndSettle();
       expect(dots, findsNothing);
       expect(action('Mulai'), findsOneWidget);

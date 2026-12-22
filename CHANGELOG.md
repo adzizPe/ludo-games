@@ -2,6 +2,8 @@
 
 ## 7.0.1 (4006) • Belum dirilis
 
+- Timer splash 600 ms, pemuatan efek kemenangan setelah papan tampil, dan skrip AAB dengan kunci upload khusus Play.
+
 - Efek suara tidak mengambil fokus musik Android. Pion yang finis tetap terlihat.
 - Banner menu dan interstisial pada jeda navigasi memakai AdMob dengan UMP. Lihat docs/PLAY_CONSOLE.md.
 

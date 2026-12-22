@@ -104,7 +104,10 @@ class _Game extends State<Game> with WidgetsBindingObserver {
       final available =
           await widget.checkUpdate!().timeout(const Duration(seconds: 8));
       if (mounted && available != null && requiredUpdate != available) {
-        setState(() => requiredUpdate = available);
+        setState(() {
+          requiredUpdate = available;
+          if (!splash && !available) visit();
+        });
         turns.pause(paused || requiredUpdate);
         if (requiredUpdate) audio.silence();
         syncMusic();
@@ -180,19 +183,11 @@ class _Game extends State<Game> with WidgetsBindingObserver {
       soundVolume = 1;
     }
     fullscreen();
-    _volumes();
-    checkPlay();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted) return;
+      _volumes();
+      checkPlay();
       await precacheImage(const AssetImage('assets/images/menu.webp'), context);
-      if (!mounted) return;
-      await precacheImage(
-          const AssetImage('assets/art/crown.webp', package: 'azurium_ui'),
-          context);
-      if (!mounted) return;
-      await precacheImage(Celebration.trophy, context);
-      if (!mounted || turns.reduced) return;
-      await precacheImage(Celebration.confetti, context);
     });
     _splashTimer = Timer(OriginalSplash.duration, () {
       if (mounted) {
@@ -290,6 +285,16 @@ class _Game extends State<Game> with WidgetsBindingObserver {
     syncMusic();
     _boardStage = null;
     turns.start(next);
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted || !playing) return;
+      await precacheImage(
+          const AssetImage('assets/art/crown.webp', package: 'azurium_ui'),
+          context);
+      if (!mounted || !playing) return;
+      await precacheImage(Celebration.trophy, context);
+      if (!mounted || !playing || turns.reduced) return;
+      await precacheImage(Celebration.confetti, context);
+    });
   }
 
   void ask(bool cpu) {

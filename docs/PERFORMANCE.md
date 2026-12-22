@@ -1,5 +1,7 @@
 # Anggaran kinerja awal
 
+Timer splash 600 ms. Tes widget memeriksa tombol Mulai pada 650 ms waktu simulasi. Pembacaan preferensi berjalan bersamaan dengan permintaan orientasi. Piala dan konfeti dimuat setelah frame pertama papan. Waktu simulasi tidak mengukur waktu mulai atau FPS perangkat.
+
 Ukur dengan flutter run --profile di HP fisik kelas rendah dan menengah. Catat model, versi Android, commit dan suhu awal. Buka Flutter DevTools bagian Performance dan Memory.
 
 Ulangi lima kali pembukaan dingin. Ukur waktu sampai menu dapat disentuh termasuk splash. Target awal kurang dari tiga detik. Pada layar 60 Hz, pantau frame UI dan raster di atas 16,7 ms saat lemparan dan berjalan. Bandingkan memori setelah sepuluh siklus permainan dan kembali ke menu. Catat jumlah frame lambat dan selisih memori setelah GC. Target ini belum diukur.

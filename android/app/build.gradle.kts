@@ -5,7 +5,23 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+val uploadStore = System.getenv("LUDO_UPLOAD_STORE")
+if (gradle.startParameter.taskNames.any { it.endsWith("bundleRelease", true) }) {
+    require(!uploadStore.isNullOrBlank()) { "Run tools/build_play.ps1 with the upload key" }
+}
+
 android {
+    signingConfigs {
+        if (!uploadStore.isNullOrBlank()) {
+            create("playUpload") {
+                storeFile = file(uploadStore)
+                storeType = "PKCS12"
+                storePassword = requireNotNull(System.getenv("LUDO_UPLOAD_PASSWORD"))
+                keyAlias = "ludo-upload"
+                keyPassword = storePassword
+            }
+        }
+    }
     namespace = "com.games.ludogames"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
@@ -32,10 +48,10 @@ android {
 
     buildTypes {
         release {
-            // Internal APK only. Production signing requires owner configuration.
+            // Keep the local APK workflow separate from Play uploads.
             isMinifyEnabled = true
             isShrinkResources = true
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName(if (uploadStore.isNullOrBlank()) "debug" else "playUpload")
         }
     }
 }

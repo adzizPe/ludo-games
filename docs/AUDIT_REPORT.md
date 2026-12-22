@@ -2,7 +2,7 @@
 
 ## 7.0.1 (4006)
 
-Tes awal mendapati efek klik tanpa konfigurasi fokus khusus dan pion finis tidak dirender. Setelah perubahan, 55 tes aplikasi, 4 tes paket, 3 render dan 300 simulasi lulus. Analyzer bersih. Periksa audio pada HP fisik. ADB tanpa perangkat. Tidak membangun APK atau AAB dan tidak meminta iklan aktif. Uji AdMob, UMP, ukuran paket dan signing masih perlu dilakukan sebelum rilis. SDK Google Mobile Ads menambah akses jaringan dan dependensi WebView.
+Tes awal mendapati efek klik tanpa konfigurasi fokus khusus dan pion finis tidak dirender. Setelah perubahan, 55 tes aplikasi, 4 tes paket, 3 render dan 300 simulasi lulus. Analyzer bersih. Periksa audio pada HP fisik. ADB tanpa perangkat. Kandidat AAB 7.0.1 (4006) berukuran 53.619.456 byte. Bundletool 1.18.2, jarsigner, perbandingan sertifikat upload dan CRC ZIP lulus. Paket com.games.ludogames, minSdk 24, target 36, tiga ABI. Simulasi 10.000 pertandingan, pemeriksaan audio dan tes popup lulus. APK tidak dibangun. Ukuran per perangkat dan FPS belum diukur. Uji AdMob, perlindungan anak, UMP dan update dari jalur Play masih diperlukan. SDK Google Mobile Ads menambah akses jaringan dan dependensi WebView.
 
 ## Petak aman dan piala
 
