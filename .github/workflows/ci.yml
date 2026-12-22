@@ -64,7 +64,7 @@ jobs:
           mkdir dist
           cp build/app/outputs/flutter-apk/app-debug.apk dist/ludo-debug.apk
           cd dist && sha256sum ludo-debug.apk > SHA256SUMS
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: github.event_name != 'pull_request'
         with:
           name: ludo-debug
@@ -80,14 +80,14 @@ jobs:
           mkdir release
           cp build/app/outputs/flutter-apk/app-*-release.apk release/
           cd release && sha256sum *.apk > SHA256SUMS
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: github.event_name != 'pull_request'
         with:
           name: ludo-release
           path: release/
           if-no-files-found: error
           retention-days: 14
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: test-reports
