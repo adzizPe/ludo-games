@@ -14,6 +14,8 @@ abstract interface class VolumeControl {
 }
 
 class TableAudio implements GameAudio, VolumeControl {
+  static final _effectContext = AudioContext(
+      android: const AudioContextAndroid(audioFocus: AndroidAudioFocus.none));
   static const _ui = 'packages/azurium_ui/assets/audio/sfx/ui';
   static const _click = 'assets/audio/sfx/click.wav', _roll = '$_ui/roll.wav';
   static const _pop = 'assets/audio/sfx/confetti-pop-sound.mp3';
@@ -129,6 +131,7 @@ class TableAudio implements GameAudio, VolumeControl {
             'dice' => _roll,
             _ => 'assets/audio/sfx/$file.wav',
           }),
+          ctx: _effectContext,
           mode: PlayerMode.lowLatency,
           volume: _gain(cue) * _sfx,
         );

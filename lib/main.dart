@@ -1,5 +1,6 @@
 import 'package:azurium_ui/azurium_ui.dart' as ui;
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'app/game.dart';
@@ -15,6 +16,8 @@ Future<void> main() async {
       debugShowCheckedModeBanner: false,
       home: Game(await SharedPreferences.getInstance(),
           dailyLogin: true,
+          adsEnabled:
+              kReleaseMode && defaultTargetPlatform == TargetPlatform.android,
           checkUpdate: () => const MethodChannel('com.games.ludogames/play')
               .invokeMethod<bool>('available'),
           openStore: () => const MethodChannel('com.games.ludogames/play')

@@ -6,6 +6,7 @@ import 'package:ludo_azurium/core/audio/game_audio.dart';
 class RecordingPlayer implements AudioPlayer {
   @override
   late AudioCache audioCache;
+  AudioContext? context;
   bool positionPolling = true;
   @override
   set positionUpdater(PositionUpdater? updater) {
@@ -23,6 +24,7 @@ class RecordingPlayer implements AudioPlayer {
       AudioContext? ctx,
       Duration? position,
       PlayerMode? mode}) async {
+    context = ctx;
     events.add((source as AssetSource).path);
     levels.add(volume!);
   }
@@ -111,6 +113,12 @@ void main() {
     await audio.play('tap');
     expect(players[2].levels.single, greaterThan(players[1].levels.single));
     expect(players.first.events, isEmpty);
+  });
+  test('Settings click never takes Android focus from looping BGM', () async {
+    await audio.scene('terrace');
+    await audio.play('tap');
+    expect(players[1].context?.android.audioFocus, AndroidAudioFocus.none);
+    expect(players.first.events.last, 'audio/bgm/bgm.mp3');
   });
   test('Mute invalidates pending cues even when a voice is still stopping',
       () async {

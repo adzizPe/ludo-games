@@ -13,6 +13,7 @@ import '../features/gameplay/presentation/art.dart';
 import '../shared/game_button.dart';
 import 'original_art.dart';
 import 'daily.dart';
+import 'menu_ads.dart';
 
 part 'dialogs.dart';
 part '../features/gameplay/presentation/board.dart';
@@ -21,10 +22,11 @@ class Game extends StatefulWidget {
   final SharedPreferences prefs;
   final GameAudio? audio;
   final Random? random;
-  final bool dailyLogin;
+  final bool dailyLogin, adsEnabled;
   final Future<bool?> Function()? checkUpdate, openStore;
   const Game(this.prefs,
       {this.dailyLogin = false,
+      this.adsEnabled = false,
       this.checkUpdate,
       this.openStore,
       this.audio,
@@ -35,6 +37,34 @@ class Game extends StatefulWidget {
 }
 
 class _Game extends State<Game> with WidgetsBindingObserver {
+  late final MenuAds? ads = widget.adsEnabled
+      ? MenuAds(
+          () =>
+              mounted &&
+              !paused &&
+              !playing &&
+              !splash &&
+              !requiredUpdate &&
+              panel.isEmpty, () {
+          if (mounted) setState(() {});
+        })
+      : null;
+  VoidCallback? _pendingNavigation;
+  void atBreak(VoidCallback next) {
+    if (ads == null) {
+      next();
+      return;
+    }
+    ads!.transition(() {
+      if (!mounted || requiredUpdate) return;
+      if (paused) {
+        _pendingNavigation = next;
+      } else {
+        next();
+      }
+    });
+  }
+
   late final GameAudio audio = widget.audio ?? TableAudio();
 
   late final store = GameStore(widget.prefs, _writeResult);
@@ -224,6 +254,11 @@ class _Game extends State<Game> with WidgetsBindingObserver {
       if (!splash) visit();
     }
     turns.pause(paused || requiredUpdate);
+    if (!paused) {
+      final action = _pendingNavigation;
+      _pendingNavigation = null;
+      if (!requiredUpdate) action?.call();
+    }
     syncMusic();
     setState(() {});
   }
@@ -234,6 +269,7 @@ class _Game extends State<Game> with WidgetsBindingObserver {
     _splashTimer?.cancel();
     flushVolumes();
     turns.dispose();
+    ads?.dispose();
     audio.dispose();
     super.dispose();
   }
@@ -288,7 +324,9 @@ class _Game extends State<Game> with WidgetsBindingObserver {
     if (panel == 'help') {
       open('settings');
     } else if (panel == 'win') {
-      leave();
+      atBreak(leave);
+    } else if (!playing && (panel == 'mode' || panel == 'online')) {
+      atBreak(() => open(''));
     } else if (panel != '') {
       open('');
     } else if (playing) {
@@ -299,7 +337,10 @@ class _Game extends State<Game> with WidgetsBindingObserver {
   }
 
   void click() {
-    if (!busy && !paused) effect('tap');
+    if (!busy && !paused) {
+      ads?.policy.actions++;
+      effect('tap');
+    }
   }
 
   void choosePlayers(int n) {
@@ -362,7 +403,20 @@ class _Game extends State<Game> with WidgetsBindingObserver {
       _menuState = state;
       _menuStage = SafeArea(child: menu());
     }
-    return _menuStage!;
+    if (ads == null) return _menuStage!;
+    if (!paused && !requiredUpdate && panel.isEmpty)
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) ads?.menu();
+      });
+    return Column(children: [
+      Expanded(child: _menuStage!),
+      if (ads!.ready)
+        SafeArea(
+            top: false,
+            child: Offstage(
+                offstage: panel.isNotEmpty || requiredUpdate,
+                child: const MenuBanner()))
+    ]);
   }
 
   Widget menu() {
@@ -404,6 +458,7 @@ class _Game extends State<Game> with WidgetsBindingObserver {
   Widget build(BuildContext context) => PopScope<Object?>(
       canPop: false,
       onPopInvokedWithResult: (didPop, result) {
+        if (ads?.showing == true) return;
         if (requiredUpdate) {
           if (!didPop) SystemNavigator.pop();
           return;

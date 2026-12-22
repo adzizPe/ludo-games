@@ -29,6 +29,16 @@ class RecordingAudio extends FakeAudio {
 }
 
 void main() {
+  testWidgets('Menu music continues through settings and help', (tester) async {
+    final audio = FakeAudio();
+    await launch(tester, {}, audio: audio);
+    await press(tester, 'Pengaturan');
+    await press(tester, 'Bantuan');
+    await press(tester, 'Mengerti');
+    await press(tester, '×');
+    expect(audio.events.where((e) => e == 'terrace'), hasLength(1));
+    expect(audio.events, isNot(contains(null)));
+  });
   testWidgets('Help and menu replace the previous view on the first frame',
       (tester) async {
     await launch(tester, {});
@@ -250,6 +260,9 @@ void main() {
     final prefs =
         await launch(tester, {'match': jsonEncode(game.data())}, audio: audio);
     await press(tester, 'Lanjutkan');
+    for (var i = 0; i < 3; i++) {
+      expect(find.byKey(ValueKey('finished-$i')), findsOneWidget);
+    }
     await tester.tap(action('Pion 3'));
     await tester.pump(const Duration(milliseconds: 250));
     await tester.pumpAndSettle();

@@ -69,3 +69,7 @@ Windows menyediakan `run_tests.bat`, `check_quality.bat`, `build_android.bat` da
 Balon “Lempar yuk!” menunjuk kartu pemain aktif. Ketuk dadu pada kartu tersebut. Setelah 30 detik aktif, game melempar otomatis. Pemain 1 berada di kanan bawah. Ketuk pion bercahaya secara langsung. Semua petak aman meski ditempati lawan. Jika area sentuh bertumpuk, pion terdekat yang bisa bergerak dipilih. Absensi menghitung tanggal lokal berbeda tanpa menghapus kemajuan jika sehari terlewat. Hadiah hari ke-14 berupa lencana Bintang Azurium. Data ini hanya ada di perangkat dan tidak memverifikasi status penguji Play.
 
 Versi dengan integrasi Play memeriksa pembaruan saat dibuka dan saat kembali aktif. Jika Play menawarkan versi lebih tinggi, panel wajib update mengarahkan pemain ke toko. Uji dengan akun yang berhak menerima versi lebih tinggi. Versi lama tanpa integrasi tidak dapat menampilkan panel ini.
+
+## Persiapan Play Store
+
+Lihat [panduan pembuatan aplikasi dan pengujian](docs/PLAY_CONSOLE.md). Gameplay dapat berjalan offline. Android release memakai AdMob dengan akses jaringan dan pemeriksaan persetujuan.

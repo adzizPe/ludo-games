@@ -6,7 +6,7 @@ from pathlib import Path
 root = Path('build')
 labels = dict(intro='Splash', menu='Menu utama', mode='Pilih mode', settings='Pengaturan',
               help='Bantuan', board='Papan', duel='Dua pemain', dice='Lempar dadu', choose='Pilih pion',
-              pause='Jeda', options='Pengaturan permainan', confirm='Konfirmasi', win='Kemenangan', daily='Absen harian',reward='Hadiah hari 14',update='Wajib update · simulasi',timer='Hitung mundur',burst='Bonus enam',from0='Dari biru',land='Mendarat di tengah',from1='Dari merah',from2='Dari emas',from3='Dari hijau',bubble1='Giliran merah',bubble2='Giliran emas',bubble3='Giliran hijau')
+              pause='Jeda', options='Pengaturan permainan', confirm='Konfirmasi', finished='Pion di finis',win='Kemenangan', daily='Absen harian',reward='Hadiah hari 14',update='Wajib update · simulasi',timer='Hitung mundur',burst='Bonus enam',from0='Dari biru',land='Mendarat di tengah',from1='Dari merah',from2='Dari emas',from3='Dari hijau',bubble1='Giliran merah',bubble2='Giliran emas',bubble3='Giliran hijau')
 
 
 def embed(path):

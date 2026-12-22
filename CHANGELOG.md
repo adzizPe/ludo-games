@@ -1,5 +1,10 @@
 # Riwayat
 
+## 7.0.1 (4006) • Belum dirilis
+
+- Efek suara tidak mengambil fokus musik Android. Pion yang finis tetap terlihat.
+- Banner menu dan interstisial pada jeda navigasi memakai AdMob dengan UMP. Lihat docs/PLAY_CONSOLE.md.
+
 ## Petak aman dan kemenangan • Belum dirilis
 
 - Pion berbagai tim dapat berbagi petak dan melanjutkan permainan dari simpanan.

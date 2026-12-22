@@ -1,5 +1,9 @@
 # Audit stabilisasi Ludo Games
 
+## 7.0.1 (4006)
+
+Tes awal mendapati efek klik tanpa konfigurasi fokus khusus dan pion finis tidak dirender. Setelah perubahan, 55 tes aplikasi, 4 tes paket, 3 render dan 300 simulasi lulus. Analyzer bersih. Periksa audio pada HP fisik. ADB tanpa perangkat. Tidak membangun APK atau AAB dan tidak meminta iklan aktif. Uji AdMob, UMP, ukuran paket dan signing masih perlu dilakukan sebelum rilis. SDK Google Mobile Ads menambah akses jaringan dan dependensi WebView.
+
 ## Petak aman dan piala
 
 Tes awal mendapati dua pion lawan kembali ke markas dan pilihan setelah mendarat belum tersedia. Perubahan mengizinkan tumpukan campuran di semua petak, termasuk saat memuat ulang. Bot memakai progres, bonus keluar markas dan finis. Simpanan versi 1 dan tanpa versi tetap terbaca. Versi lama yang masih melarang tumpukan campuran tidak dapat membaca semua simpanan baru.

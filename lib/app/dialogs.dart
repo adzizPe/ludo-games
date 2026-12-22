@@ -30,6 +30,7 @@ extension _Dialogs on _Game {
       changed: changeSettings,
       click: click,
       close: back,
+      privacy: !playing && ads?.privacy == true ? ads!.options : null,
       help: () => open('help'),
       reset: playing ? () => open('reset') : null,
       exit: () => open(playing ? 'leave' : 'exit'));
@@ -129,8 +130,9 @@ extension _Dialogs on _Game {
                                     style: ui.title(25),
                                     textAlign: TextAlign.center)),
                             button('Main lagi', Icons.replay_rounded, ui.mint,
-                                () => start(g.cpu)),
-                            button('Menu', Icons.home_rounded, ui.ocean, leave),
+                                () => atBreak(() => start(g.cpu))),
+                            button('Menu', Icons.home_rounded, ui.ocean,
+                                () => atBreak(leave)),
                           ],
                           if (['cpu', 'local', 'reset'].contains(current)) ...[
                             note(

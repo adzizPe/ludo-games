@@ -44,8 +44,11 @@ def inspect(apk, abi):
         if text not in info:
             raise ValueError(f'{apk}: missing {text}')
     permissions = [line for line in info.splitlines() if line.startswith('uses-permission')]
-    if any('android.permission.INTERNET' in line for line in permissions):
-        raise ValueError('Unexpected network permission')
+    if not any('android.permission.INTERNET' in line for line in permissions):
+        raise ValueError('Missing AdMob network permission')
+    if any(p in line for line in permissions for p in
+           ('ACCESS_FINE_LOCATION', 'ACCESS_COARSE_LOCATION', 'READ_CONTACTS', 'RECORD_AUDIO')):
+        raise ValueError('Unexpected sensitive permission')
     totals = Counter()
     with ZipFile(apk) as archive:
         abis = set()

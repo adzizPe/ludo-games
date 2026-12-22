@@ -73,7 +73,6 @@ extension _Board on _Game {
     final groups = <Offset, List<int>>{};
     for (int i = 0; i < g.pos.length; i++) {
       final p = moving == i ? step : g.pos[i];
-      if (p == 47) continue;
       groups
           .putIfAbsent(slot(corner(i), i % 4, p, size: size), () => [])
           .add(i);
@@ -92,7 +91,10 @@ extension _Board on _Game {
             : min(unit * .72, unit * 1.32 / columns);
         final dx = (k % columns - (columns - 1) / 2) * w * .72;
         final dy = (k ~/ columns - (rows - 1) / 2) * w * .60;
-        final hero = CustomPaint(painter: HeroArt(g.team(i), can));
+        final finished = (moving == i ? step : g.pos[i]) == 47;
+        final hero = CustomPaint(
+            key: finished ? ValueKey('finished-$i') : null,
+            painter: HeroArt(g.team(i), can));
         final avatar = can && g.pos[i] < 0
             ? Stack(fit: StackFit.expand, clipBehavior: Clip.none, children: [
                 hero,

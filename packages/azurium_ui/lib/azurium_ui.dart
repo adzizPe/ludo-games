@@ -509,7 +509,7 @@ class SoundSettings extends StatefulWidget {
   final int count;
   final void Function(double music, double sfx, int count) changed;
   final VoidCallback close, click, help, exit;
-  final VoidCallback? reset;
+  final VoidCallback? reset, privacy;
   const SoundSettings(
       {super.key,
       this.previousMusic = .6,
@@ -522,6 +522,7 @@ class SoundSettings extends StatefulWidget {
       required this.click,
       required this.help,
       required this.exit,
+      this.privacy,
       this.reset});
   @override
   State<SoundSettings> createState() => _SoundSettingsState();
@@ -660,6 +661,9 @@ class _SoundSettingsState extends State<SoundSettings> {
           Jewel('Bantuan', Icons.help_outline_rounded,
               widget.reset == null ? mint : ocean, widget.help, widget.click)
         ],
+        if (widget.privacy != null)
+          Jewel('Privasi iklan', Icons.privacy_tip_rounded, ocean,
+              widget.privacy!, widget.click),
         Jewel(widget.reset == null ? 'Keluar' : 'Simpan & keluar',
             Icons.logout_rounded, coral, widget.exit, widget.click)
       ]));

@@ -138,6 +138,7 @@ void main() {
       game.roll(1);
       await prefs.setString('match', jsonEncode(game.data()));
       await press(tester, 'Lanjutkan');
+      await capture('finished');
       await tester.tap(action('Pion 3'));
       await tester.pump(const Duration(milliseconds: 250));
       await tester.pump(const Duration(milliseconds: 260));
