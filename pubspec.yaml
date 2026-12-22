@@ -10,7 +10,7 @@ dependencies:
     sdk: flutter
   azurium_ui:
     path: packages/azurium_ui
-  audioplayers: ^6.1.0
+  audioplayers: ^6.8.1
   shared_preferences: ^2.3.3
   google_mobile_ads: 6.0.0
 dev_dependencies:
