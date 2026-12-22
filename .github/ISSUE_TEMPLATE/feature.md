@@ -8,3 +8,5 @@ title: "[Fitur] "
 ## Perubahan dan batas cakupan
 
 ## Kriteria selesai dan skenario uji
+## Dampak
+Jelaskan dampak pada permainan offline, aksesibilitas dan ukuran APK.

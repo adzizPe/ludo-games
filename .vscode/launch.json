@@ -1,4 +1,20 @@
-{"version":"0.2.0","configurations":[
- {"name":"Ludo • Debug","request":"launch","type":"dart","program":"lib/main.dart"},
- {"name":"Ludo • Profile","request":"launch","type":"dart","program":"lib/main.dart","flutterMode":"profile"}
-]}
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Ludo • Debug",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main.dart",
+      "preLaunchTask": "Ludo • Setup"
+    },
+    {
+      "name": "Ludo • Profile",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main.dart",
+      "flutterMode": "profile",
+      "preLaunchTask": "Ludo • Setup"
+    }
+  ]
+}

@@ -1,0 +1,162 @@
+part of 'game.dart';
+
+extension _Dialogs on _Game {
+  Widget button(String title, IconData icon, Color color, VoidCallback action,
+          {String? id}) =>
+      ui.Jewel(title, icon, color, action, click, actionId: id);
+
+  Widget note(String text) => Padding(
+      padding: const EdgeInsets.only(bottom: 16),
+      child: Text(text, style: ui.title(17), textAlign: TextAlign.center));
+
+  Widget instruction(IconData icon, String text) => Padding(
+      padding: const EdgeInsets.only(bottom: 16),
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Container(
+            width: 36,
+            height: 36,
+            decoration: ui.enamel(ui.ocean, radius: 14),
+            child: Icon(icon, color: Colors.white, size: 21)),
+        const SizedBox(width: 12),
+        Expanded(child: Text(text, style: ui.title(16).copyWith(height: 1.32)))
+      ]));
+
+  Widget settings() => ui.SoundSettings(
+      music: music ? musicVolume : 0,
+      sfx: sound ? soundVolume : 0,
+      previousMusic: musicVolume > 0 ? musicVolume : 1,
+      previousSfx: soundVolume > 0 ? soundVolume : 1,
+      count: count,
+      changed: changeSettings,
+      click: click,
+      close: back,
+      help: () => open('help'),
+      reset: playing ? () => open('reset') : null,
+      exit: () => open(playing ? 'leave' : 'exit'));
+
+  Widget dialog() {
+    if (panel == 'daily')
+      return AttendanceCard(
+          key: const ValueKey('daily'),
+          count: attendance.count,
+          close: back,
+          click: click);
+    const titles = {
+      'invalid': 'Gagal memuat',
+      'mode': 'Pilih mode',
+      'settings': 'Pengaturan',
+      'help': 'Cara bermain',
+      'online': 'Main Online',
+      'win': 'Hasil permainan',
+      'exit': 'Keluar game?',
+      'cpu': 'Ganti permainan?',
+      'local': 'Ganti permainan?',
+      'reset': 'Ulang dari awal?',
+      'leave': 'Kembali ke menu?',
+      'pause': 'Jeda permainan',
+    };
+    final current = panel;
+    final title = titles[current]!;
+    return RepaintBoundary(
+        key: ValueKey(current),
+        child: Semantics(
+            scopesRoute: true,
+            namesRoute: true,
+            label: title,
+            explicitChildNodes: true,
+            child: current == 'settings'
+                ? settings()
+                : ui.PearlPanel(
+                    heading: title,
+                    click: click,
+                    close: back,
+                    body: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          if (current == 'invalid')
+                            note(
+                                'Simpanan rusak atau tidak kompatibel. Data tetap ada sampai kamu menyetujui permainan baru.'),
+                          if (current == 'online') ...[
+                            const Icon(Icons.cloud_off_rounded,
+                                size: 52, color: ui.ocean),
+                            note(
+                                'Main online belum tersedia. Sambil menunggu, ajak teman bermain di satu HP atau lawan komputer.'),
+                          ],
+                          if (current == 'mode') ...[
+                            note('Jumlah pemain'),
+                            ui.PlayerChoices(
+                                players: count,
+                                click: click,
+                                select: choosePlayers),
+                            const SizedBox(height: 20),
+                          ],
+                          if (current == 'mode' || current == 'online') ...[
+                            button('Vs Komputer', Icons.smart_toy_rounded,
+                                ui.ocean, () => ask(true),
+                                id: 'Pilih komputer'),
+                            button('Mabar satu HP', Icons.groups_rounded,
+                                ui.plum, () => ask(false)),
+                          ],
+                          if (current == 'help') ...[
+                            instruction(Icons.casino_rounded,
+                                'Ketuk dadu di kartu pemain atau Lempar sekarang. Setelah 30 detik dadu dilempar otomatis. Angka 6 mengeluarkan pion dari markas dan memberi giliran tambahan.'),
+                            instruction(Icons.touch_app_rounded,
+                                'Pilih pion bercahaya atau tombol P1–P4. Pion bergerak searah jarum jam.'),
+                            instruction(Icons.star_rounded,
+                                'Mendarat di petak lawan mengirim pionnya pulang. Petak berbintang dan petak awal aman.'),
+                            instruction(Icons.emoji_events_rounded,
+                                'Bawa keempat pion ke segitiga tengah dengan angka pas untuk menang.'),
+                            button(
+                                'Mengerti', Icons.check_rounded, ui.mint, back),
+                          ],
+                          if (current == 'pause') ...[
+                            note(
+                                'Giliran ${names[g.team(g.turn * 4)]} • ${g.done(g.turn)}/4 finis'),
+                            button('Lanjutkan', Icons.play_arrow_rounded,
+                                ui.mint, back),
+                            button('Pengaturan', Icons.settings_rounded,
+                                ui.ocean, () => open('settings'),
+                                id: 'Atur saat jeda'),
+                            button('Simpan & keluar', Icons.logout_rounded,
+                                ui.coral, () => open('leave')),
+                          ],
+                          if (current == 'win') ...[
+                            Celebration(reduced: turns.reduced),
+                            Padding(
+                                padding: const EdgeInsets.only(bottom: 18),
+                                child: Text(
+                                    '${names[g.team(g.turn * 4)]} menang!',
+                                    style: ui.title(25),
+                                    textAlign: TextAlign.center)),
+                            button('Main lagi', Icons.replay_rounded, ui.mint,
+                                () => start(g.cpu)),
+                            button('Menu', Icons.home_rounded, ui.ocean, leave),
+                          ],
+                          if (['cpu', 'local', 'reset'].contains(current)) ...[
+                            note(
+                                'Progres sebelumnya akan diganti. Mulai permainan baru untuk $count pemain?'),
+                            button(
+                                'Mulai baru',
+                                Icons.play_arrow_rounded,
+                                ui.mint,
+                                () => start(current == 'reset'
+                                    ? g.cpu
+                                    : current == 'cpu')),
+                            button('Batal', Icons.undo_rounded, ui.coral, back),
+                          ],
+                          if (current == 'exit' || current == 'leave') ...[
+                            note(playing
+                                ? 'Kamu bisa melanjutkan permainan ini dari menu utama.'
+                                : 'Tutup Ludo Games sekarang?'),
+                            button(
+                                playing ? 'Simpan & keluar' : 'Keluar',
+                                Icons.logout_rounded,
+                                ui.coral,
+                                playing ? leave : () => SystemNavigator.pop()),
+                            button(playing ? 'Batal' : 'Kembali',
+                                Icons.undo_rounded, ui.mint, back)
+                          ],
+                        ]))));
+  }
+}

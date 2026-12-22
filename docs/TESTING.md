@@ -20,3 +20,11 @@ Gunakan flutter devices untuk mendapatkan DEVICE_ID. Tes integrasi memerlukan pe
 - Uji HP kecil, tablet, TalkBack serta font besar. Catat target sulit ditekan dengan tangkapan layar.
 
 Catat commit, perangkat, Android, hasil dan langkah reproduksi. Jangan menandai pengujian perangkat lulus berdasarkan simulasi.
+
+Tes layout mencakup 9 ukuran dan skala 160%. Tes audio menguji antrean dan mute dengan player pengganti. Tes ukuran menolak file hilang, kosong dan tepat pada batas. Gunakan flutter test --coverage --file-reporter json:build/tests.json untuk laporan mesin. Sasaran baris domain ≥90% dan keseluruhan ≥80%. Cek juga perilaku nyata di HP.
+
+Tes Android memeriksa bantuan dan, hanya bila belum ada pertandingan, mencoba Mabar, dadu dan sepuluh siklus keluar-lanjut. Gunakan perangkat uji tanpa data penting. Flutter 3.35.7 dapat mencopot aplikasi setelah flutter test integration_test atau flutter drive sehingga progres aplikasi ber-ID sama dapat hilang. Jangan jalankan tes ini pada instalasi dengan data pemain. Untuk profil pakai perintah dalam PERFORMANCE.md. Hasil simulasi tidak mewakili laju frame.
+
+Jangan menyentuh layar, menekan tombol sistem, atau memindahkan aplikasi ke latar belakang ketika skenario integrasi sedang berjalan. Pertahankan layar aktif. Bedakan interaksi manual di APK game dari simulasi pada APK tes.
+
+Jalankan flutter test test/preview_ui.dart untuk merender aset, mask ikon dan layar di build/preview. Hasil berasal dari Flutter Test. Untuk pemeriksaan Android gunakan tangkapan layar perangkat secara terpisah. Jalankan flutter analyze dan flutter test di packages/azurium_ui setelah flutter pub get di paket dan example.

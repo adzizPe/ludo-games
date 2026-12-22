@@ -1,7 +1,9 @@
 # Distribusi internal
 
-Push main, PR, tag v* dan Run workflow memicu verify. Job memakai Ubuntu, Flutter 3.35.7 dan JDK 17. Hasilnya APK debug, SHA256SUMS, laporan cakupan dan lockfile. Simpan pubspec.lock yang berhasil diselesaikan dalam Git. Periksa tab Actions jika setup gagal.
+GitHub Actions Ludo Android menjalankan audio dan verify pada PR, push main, tag v* dan manual. Runner Ubuntu memakai Flutter 3.35.7, JDK 17 serta cache Gradle. PR menjalankan analisis, tes, pemeriksaan format, audio dan 300 simulasi. Tag dan opsi stress manual menambah 10.000 simulasi.
 
-Untuk kandidat internal, sesuaikan version di pubspec.yaml dan CHANGELOG.md lalu commit. Setelah main lulus, pemilik dapat menjalankan git tag -a v0.2.0 -m "Internal 0.2.0" lalu git push origin v0.2.0. Hanya push tag yang memicu job draft setelah verify dan audio lulus. Job memerlukan izin contents write. Draf berisi APK debug dan checksum. Jika draf sudah ada, tinjau manual sebelum mencoba lagi.
+Selain PR, verify membangun debug dan tiga split release, memvalidasi metadata dan ukuran lalu menyiapkan arsip terpisah. Pilih Actions → Ludo Android → run sukses → Artifacts. Unduh ludo-release atau ludo-debug, ekstrak dan cocokkan SHA256SUMS dengan Get-FileHash -Algorithm SHA256. test-reports menyertakan JSON, LCOV dan lockfile. Hanya tag v* yang membuat draf internal sesudah kedua job sukses. Tidak ada publikasi otomatis.
 
-Tidak ada unggahan Play Store otomatis. Sebelum rilis publik, tetapkan application ID, ikon, versionCode yang meningkat, keystore produksi di luar git, konfigurasi signing release dan pengujian AAB. Jangan memakai kunci debug untuk publikasi. Untuk rollback internal, hentikan distribusi, revert perubahan, uji simpanan lama dan buat versi baru.
+APK release saat ini menggunakan kunci debug lokal atau runner. Kunci dari run berbeda dapat tidak cocok. Jangan hapus instalasi berisi progres demi mengatasi konflik tanda tangan. Gunakan perangkat uji terpisah. Pertahankan ID com.games.ludogames. Peralihan dari ID lama berarti aplikasi terpisah.
+
+Sebelum publikasi, verifikasi hak aset dan ikon, versionCode, signing produksi di luar Git, AAB, kebijakan toko, perangkat sasaran serta uji pembaruan. Hentikan distribusi bila regresi terkonfirmasi. Siapkan perbaikan dengan versionCode lebih tinggi dan uji lagi simpanan lama.

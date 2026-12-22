@@ -13,3 +13,5 @@ Model HP, Android, versi game, commit, debug/profile, mode dan jumlah pemain
 
 ## Bukti
 Lampirkan log yang sudah dibersihkan dari informasi pribadi. Untuk bot tambahkan seed jika ada.
+## Pemulihan
+Sebutkan apakah progres masih bisa dilanjutkan. Jangan lampirkan data pribadi atau kunci.

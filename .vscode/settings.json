@@ -1,1 +1,14 @@
-{"[dart]":{"editor.formatOnSave":true},"files.exclude":{"**/.dart_tool":true,"**/build":true}}
+{
+  "[dart]": {
+    "editor.formatOnSave": true,
+    "editor.defaultFormatter": "Dart-Code.dart-code"
+  },
+  "files.exclude": {
+    "**/.dart_tool": true,
+    "**/build": true
+  },
+  "files.watcherExclude": {
+    "**/build/**": true,
+    "**/android/.gradle/**": true
+  }
+}

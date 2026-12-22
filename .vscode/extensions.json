@@ -1,1 +1,8 @@
-{"recommendations":["Dart-Code.flutter","Dart-Code.dart-code","github.vscode-github-actions"]}
+{
+  "recommendations": [
+    "Dart-Code.flutter",
+    "Dart-Code.dart-code",
+    "github.vscode-github-actions",
+    "redhat.vscode-yaml"
+  ]
+}

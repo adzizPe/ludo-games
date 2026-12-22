@@ -1,6 +1,135 @@
-{"version":"2.0.0","tasks":[
- {"label":"Android scaffold","type":"shell","command":"dart tools/bootstrap.dart","problemMatcher":[]},
- {"label":"Ludo • Setup","type":"shell","command":"flutter pub get","dependsOn":"Android scaffold","problemMatcher":[]},
- {"label":"Ludo • Test","type":"shell","command":"flutter test --coverage","dependsOn":"Ludo • Setup","group":"test","problemMatcher":[]},
- {"label":"Ludo • APK debug","type":"shell","command":"flutter build apk --debug","dependsOn":"Ludo • Test","group":"build","problemMatcher":[]}
-]}
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Ludo • Host",
+      "type": "shell",
+      "command": "dart tools/bootstrap.dart",
+      "problemMatcher": []
+    },
+    {
+      "label": "Ludo • Azurium UI",
+      "type": "shell",
+      "command": "flutter pub get",
+      "options": {"cwd": "${workspaceFolder}/packages/azurium_ui"},
+      "problemMatcher": []
+    },
+    {
+      "label": "Ludo • Demo",
+      "type": "shell",
+      "command": "flutter pub get",
+      "options": {"cwd": "${workspaceFolder}/packages/azurium_ui/example"},
+      "problemMatcher": []
+    },
+    {
+      "label": "Ludo • Pub get",
+      "type": "shell",
+      "command": "flutter pub get",
+      "problemMatcher": []
+    },
+    {
+      "label": "Ludo • Format",
+      "type": "shell",
+      "command": "dart format lib test tools integration_test packages/azurium_ui/lib packages/azurium_ui/test packages/azurium_ui/example/lib",
+      "problemMatcher": []
+    },
+    {
+      "label": "Ludo • Analyze",
+      "type": "shell",
+      "command": "flutter analyze",
+      "problemMatcher": []
+    },
+    {
+      "label": "Ludo • Test",
+      "type": "shell",
+      "command": "flutter test",
+      "problemMatcher": [],
+      "group": "test"
+    },
+    {
+      "label": "Ludo • Coverage",
+      "type": "shell",
+      "command": "flutter test --coverage",
+      "problemMatcher": [],
+      "group": "test"
+    },
+    {
+      "label": "Ludo • Bot 300",
+      "type": "shell",
+      "command": "dart tools/stress.dart 300",
+      "problemMatcher": []
+    },
+    {
+      "label": "Ludo • Stress 10000",
+      "type": "shell",
+      "command": "dart tools/stress.dart 10000",
+      "problemMatcher": []
+    },
+    {
+      "label": "Ludo • APK debug",
+      "type": "shell",
+      "command": "flutter build apk --debug",
+      "problemMatcher": [],
+      "group": "build"
+    },
+    {
+      "label": "Ludo • APK release",
+      "type": "shell",
+      "command": "flutter build apk --release --split-per-abi",
+      "problemMatcher": [],
+      "group": "build"
+    },
+    {
+      "label": "Ludo • ARM64",
+      "type": "shell",
+      "command": "flutter build apk --release --analyze-size --target-platform=android-arm64",
+      "problemMatcher": []
+    },
+    {
+      "label": "Ludo • Ukuran APK",
+      "type": "shell",
+      "command": "dart tools/check_apk_size.dart",
+      "problemMatcher": []
+    },
+    {
+      "label": "Ludo • Profil",
+      "type": "shell",
+      "command": "flutter run --profile",
+      "problemMatcher": []
+    },
+    {
+      "label": "Ludo • Integrasi Android",
+      "type": "shell",
+      "command": "flutter test integration_test/android_test.dart -d ${input:device}",
+      "problemMatcher": []
+    },
+    {
+      "label": "Ludo • Perangkat",
+      "type": "shell",
+      "command": "flutter devices",
+      "problemMatcher": []
+    },
+    {
+      "label": "Ludo • Audio",
+      "type": "shell",
+      "command": "python tools/check_audio.py",
+      "problemMatcher": []
+    },
+    {
+      "label": "Ludo • Setup",
+      "dependsOrder": "sequence",
+      "dependsOn": [
+        "Ludo • Host",
+        "Ludo • Pub get"
+      ],
+      "problemMatcher": []
+    }
+  ],
+  "inputs": [
+    {
+      "id": "device",
+      "type": "promptString",
+      "description": "ID Android dari flutter devices"
+    }
+  ]
+}

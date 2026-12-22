@@ -1,12 +1,15 @@
 name: ludo_azurium
-description: Ludo Games Azurium
+description: Ludo Games, permainan offline dari Azurium Digital Studio.
 publish_to: none
 version: 0.2.0+2
 environment:
   sdk: '>=3.6.0 <4.0.0'
+  flutter: '>=3.35.7'
 dependencies:
   flutter:
     sdk: flutter
+  azurium_ui:
+    path: packages/azurium_ui
   audioplayers: ^6.1.0
   shared_preferences: ^2.3.3
 dev_dependencies:
@@ -17,6 +20,15 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   assets:
-    - assets/images/
+    - assets/images/splash.webp
+    - assets/images/menu.webp
     - assets/audio/bgm/
-    - assets/audio/sfx/
+    - assets/audio/sfx/click.wav
+    - assets/audio/sfx/step0.wav
+    - assets/audio/sfx/step1.wav
+    - assets/audio/sfx/step2.wav
+    - assets/audio/sfx/capture.wav
+    - assets/audio/sfx/six.wav
+    - assets/audio/sfx/finish.wav
+    - assets/audio/sfx/victory.wav
+    - assets/audio/sfx/defeat.wav

@@ -8,12 +8,30 @@ void main(List<String> args) {
   var longest = 0;
   for (var seed = 0; seed < runs; seed++) {
     final random = Random(seed);
-    final game = MatchState(2 + seed % 3, true);
+    var game = MatchState(2 + seed % 3, true);
     var turns = 0;
     while (!game.won && turns < 5000) {
       turns++;
-      game.roll(random.nextInt(6) + 1);
+      final before = game.turn;
+      final value = random.nextInt(6) + 1;
+      game.roll(value);
+      if (game.last != value || value < 1 || value > 6)
+        throw StateError('Dadu seed $seed langkah $turns');
+      if (turns % 37 == 0) game = MatchState.load(game.data());
       if (game.pending != 0) game.move(game.best());
+      final expected =
+          game.won || value == 6 ? before : (before + 1) % game.count;
+      final winners = [
+        for (int p = 0; p < game.count; p++)
+          if (game.done(p) == 4) p,
+      ];
+      if (game.turn != expected ||
+          (winners.isNotEmpty &&
+              (winners.length != 1 || winners.single != game.turn))) {
+        throw StateError(
+          'Giliran atau pemenang tidak valid, seed $seed langkah $turns',
+        );
+      }
       if (game.pos.any((p) => p < -1 || p > 47) || game.pending != 0) {
         throw StateError('Posisi tidak valid, seed $seed langkah $turns');
       }

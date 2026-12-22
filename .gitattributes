@@ -3,3 +3,6 @@
 *.webp binary
 *.ogg binary
 *.wav binary
+*.mp3 binary
+*.png binary
+*.ttf binary

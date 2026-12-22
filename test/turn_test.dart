@@ -1,0 +1,160 @@
+import 'dart:math';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:ludo_azurium/features/gameplay/application/turn_controller.dart';
+import 'package:ludo_azurium/features/gameplay/domain/rules.dart';
+import 'game_widget_test.dart' show Six;
+
+class CountingRandom extends Six {
+  int calls = 0;
+  @override
+  int nextInt(int max) {
+    calls++;
+    return super.nextInt(max);
+  }
+}
+
+void main() {
+  testWidgets('Human chooses which pawn leaves and which moves',
+      (tester) async {
+    for (final positions in [
+      [-1, -1, -1, -1],
+      [0, 3, -1, -1]
+    ]) {
+      final state = MatchState(2, false)..pos.setRange(0, 4, positions);
+      state.roll(positions.first < 0 ? 6 : 2);
+      final turns = TurnController(Six(), (_) {}, (_) {})
+        ..reduced = true
+        ..start(state);
+      await tester.pump(const Duration(seconds: 35));
+      expect(state.pos.take(4), positions);
+      expect(state.choices, positions.first < 0 ? [0, 1, 2, 3] : [0, 1]);
+      turns.select(1);
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(state.pos[0], positions.first);
+      expect(state.pos[1], positions.first < 0 ? 0 : 5);
+      turns.dispose();
+    }
+  });
+  testWidgets('Auto roll after 30 active seconds, exactly once',
+      (tester) async {
+    final random = CountingRandom();
+    final turns = TurnController(random, (_) {}, (_) {});
+    turns.start(MatchState(2, false));
+    await tester.pump(const Duration(seconds: 29));
+    expect(random.calls, 0);
+    turns.pause(true);
+    await tester.pump(const Duration(seconds: 45));
+    expect(random.calls, 0);
+    turns.pause(false);
+    await tester.pump(const Duration(seconds: 1));
+    expect(random.calls, 1);
+    turns.human();
+    expect(random.calls, 1);
+    turns.dispose();
+  });
+  testWidgets(
+      'Flight survives pause, rejects stale callbacks and times out safely',
+      (tester) async {
+    final random = CountingRandom();
+    final events = <String>[];
+    final turns = TurnController(random, events.add, (_) {});
+    turns.start(MatchState(2, false));
+    turns.human();
+    final id = turns.rollId;
+    turns.impact(id - 1);
+    turns.land(id - 1);
+    expect(events, isEmpty);
+    turns.pause(true);
+    turns.impact(id);
+    await tester.pump(const Duration(seconds: 2));
+    expect(turns.game.pending, 0);
+    expect(events, isEmpty);
+    turns.pause(false);
+    await tester.pump();
+    turns.land(id);
+    turns.impact(id);
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(events, ['dice']);
+    expect(turns.game.pending, 6);
+    expect(turns.available, isTrue);
+    expect(random.calls, 1);
+    turns.dispose();
+  });
+  testWidgets('An interrupted roll restores the already drawn face',
+      (tester) async {
+    final dice = CountingRandom();
+    late Map<String, dynamic> saved;
+    final turns = TurnController(dice, (_) {}, (g) => saved = g.data());
+    turns.start(MatchState(2, false));
+    turns.human();
+    turns.dispose();
+    await tester.pump();
+    expect(dice.calls, 1);
+    expect(MatchState.load(saved).pending, 6);
+  });
+  testWidgets('Two taps draw once and commit a move once', (tester) async {
+    final dice = CountingRandom();
+    final saves = <Map<String, dynamic>>[];
+    final turns = TurnController(dice, (_) {}, (g) => saves.add(g.data()))
+      ..reduced = true;
+    turns.start(MatchState(2, false));
+    turns.human();
+    turns.human();
+    await tester.pump(const Duration(seconds: 1));
+    turns.select(0);
+    turns.select(1);
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(seconds: 1));
+    expect(dice.calls, 1);
+    expect(saves.length, 3);
+    expect(turns.game.pos.take(2), [0, -1]);
+    turns.dispose();
+  });
+  testWidgets('Interrupted pending bot turn returns to human', (tester) async {
+    final state = MatchState(3, true)..turn = 1;
+    state.pos[4] = 42;
+    state.roll(1);
+    final turns = TurnController(Random(1), (_) {}, (_) {});
+    turns.start(MatchState.load(state.data()));
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(state.pos[4], 42);
+    expect(turns.game.pos[4], 42);
+    await tester.pump(const Duration(milliseconds: 30));
+    expect(turns.game.pos[4], 43);
+    for (int i = 0; i < 100 && !turns.canRoll; i++) {
+      await tester.pump(const Duration(milliseconds: 500));
+    }
+    expect(turns.canRoll, isTrue);
+    expect(turns.game.turn, 0);
+    turns.human();
+    turns.dispose();
+    await tester.pump(const Duration(seconds: 1));
+  });
+  test(
+    'Bot prefers finish, then a capture, and rejects moves without dice',
+    () {
+      final g = MatchState(4, true);
+      expect(g.best, throwsStateError);
+      g.pos.setRange(0, 5, [46, 11, 17, 18, 1]);
+      g.roll(1);
+      expect(g.best(), 0);
+      g.pos[0] = 47;
+      expect(g.best(), 1);
+    },
+  );
+  test(
+    'A six with no legal move preserves turn, private paths never capture',
+    () {
+      final g = MatchState(3, false);
+      g.pos.setRange(0, 4, [42, 43, 44, 45]);
+      g.roll(6);
+      expect(g.pending, 0);
+      expect(g.turn, 0);
+      g.roll(1);
+      g.move(0);
+      expect(g.pos[0], 43);
+      expect(g.turn, 1);
+      expect(() => g.move(0), throwsStateError);
+    },
+  );
+}

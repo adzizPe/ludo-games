@@ -5,6 +5,7 @@
 .flutter-plugins*
 build/
 coverage/
+/tests.json
 .idea/
 *.iml
 *.log
@@ -23,3 +24,16 @@ GoogleService-Info.plist
 *.p12
 __pycache__/
 *.pyc
+*.key
+*.pfx
+*.der
+*.crt
+*.cer
+*.p8
+*.mobileprovision
+**/secrets.properties
+**/signing.properties
+*service-account*.json
+*firebase-adminsdk*.json
+android/.kotlin/
+android/app/.cxx/
