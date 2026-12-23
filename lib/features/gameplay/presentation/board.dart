@@ -112,8 +112,10 @@ extension _Board on _Game {
         if (can) targets[i] = center;
         final hitWidth = max(48.0, w), hitHeight = max(48.0, w * 1.13);
         final token = SizedBox(width: w, height: w * 1.13, child: avatar);
-        final travel = moving == i && !turns.reduced
-            ? slot(corner(i), i % 4, step - 1, size: size) - center
+        final from = turns.returning[i];
+        final animate = (moving == i || from != null) && !turns.reduced;
+        final travel = animate
+            ? slot(corner(i), i % 4, from ?? (step - 1), size: size) - center
             : Offset.zero;
         result.add(
           Positioned(
@@ -122,15 +124,16 @@ extension _Board on _Game {
             top: center.dy - hitHeight / 2,
             width: hitWidth,
             height: hitHeight,
-            child: moving == i && !turns.reduced
+            child: animate
                 ? RepaintBoundary(
                     child: TweenAnimationBuilder<double>(
                     key: ValueKey(step),
                     tween: Tween(begin: 0, end: pi),
-                    duration: const Duration(milliseconds: 210),
+                    duration: Duration(milliseconds: from == null ? 210 : 320),
                     builder: (_, v, child) => Transform.translate(
                       offset: travel * (1 - v / pi) +
-                          Offset(0, -sin(v) * unit * .34),
+                          Offset(
+                              0, -sin(v) * unit * (from == null ? 0.34 : 1.6)),
                       child: child,
                     ),
                     child: IgnorePointer(

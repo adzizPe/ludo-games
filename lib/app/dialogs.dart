@@ -105,9 +105,9 @@ extension _Dialogs on _Game {
                             instruction(Icons.touch_app_rounded,
                                 'Ketuk langsung pion yang bersinar. Pion bergerak searah jarum jam.'),
                             instruction(Icons.star_rounded,
-                                'Pion boleh berbagi petak dengan lawan. Semua pion tetap aman dan bisa melanjutkan perjalanan.'),
+                                'Mendarat di petak lawan menendang pionnya ke rumah. Lempar lagi! Petak awal dan bintang aman.'),
                             instruction(Icons.emoji_events_rounded,
-                                'Bawa keempat pion ke segitiga tengah dengan angka pas untuk menang.'),
+                                'Finiskan 4 pion. Angka pas otomatis masuk jika hanya satu yang bisa finis. Saat dapat 6, pilih sendiri.'),
                             button('Mengerti', null, ui.mint, back),
                           ],
                           if (current == 'pause') ...[

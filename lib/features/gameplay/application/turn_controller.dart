@@ -5,6 +5,7 @@ import '../domain/rules.dart';
 
 class TurnController extends ChangeNotifier {
   final Random random;
+  Map<int, int> returning = {};
   int rollId = 0;
   int? flight;
   bool _impacted = false;
@@ -66,6 +67,7 @@ class TurnController extends ChangeNotifier {
     faces.fillRange(0, 4, 1);
     if (next.pending > 0) faces[next.turn] = next.pending;
     seconds.value = 30;
+    returning = {};
     moving = step = -1;
     hint = '';
     save(game);
@@ -147,6 +149,8 @@ class TurnController extends ChangeNotifier {
     faces[game.turn] = result;
     game = resolved;
     hint = game.pending == 0 ? '$result • Tidak ada langkah' : 'Dadu $result';
+    final finish = game.autoFinish;
+    if (finish != null) return _move(finish);
     if (game.pending == 0 || game.bot) {
       notifyListeners();
       if (!await _wait(game.pending == 0 ? 480 : 120)) return;
@@ -172,10 +176,16 @@ class TurnController extends ChangeNotifier {
       }
       if (!await _wait(reduced ? 60 : 230)) return;
     }
-    game.move(i);
+    returning = game.move(i);
     moving = -1;
     save(game);
-    if (game.won) {
+    if (returning.isNotEmpty) {
+      effect('capture');
+      hint = 'Lawan tertendang! Lempar lagi';
+      notifyListeners();
+      if (!await _wait(reduced ? 60 : 360)) return;
+      returning = {};
+    } else if (game.won) {
       effect('victory');
     } else if (dest == 47 || face == 6) {
       hint = dest == 47 ? 'Masuk finis!' : 'Enam! Lempar lagi';

@@ -1,5 +1,9 @@
 # Audit stabilisasi Ludo Games
 
+## 7.0.2 (4007)
+
+Tes awal menemukan lawan tetap di posisi 1. Setelah revisi, 57 tes aplikasi, 4 tes paket, 3 render, analyzer, audio dan 10.000 simulasi lulus. Simulasi memeriksa bonus berdasarkan pion yang kembali ke rumah. AAB 53.654.926 byte lolos bundletool, CRC dan pemeriksaan sertifikat upload. Belum diuji di perangkat atau diunggah ke Play.
+
 ## 7.0.1 (4006)
 
 Tes awal mendapati efek klik tanpa konfigurasi fokus khusus dan pion finis tidak dirender. Setelah perubahan, 55 tes aplikasi, 4 tes paket, 3 render dan 300 simulasi lulus. Analyzer bersih. Periksa audio pada HP fisik. ADB tanpa perangkat. Kandidat AAB 7.0.1 (4006) berukuran 53.619.456 byte. Bundletool 1.18.2, jarsigner, perbandingan sertifikat upload dan CRC ZIP lulus. Paket com.games.ludogames, minSdk 24, target 36, tiga ABI. Simulasi 10.000 pertandingan, pemeriksaan audio dan tes popup lulus. APK tidak dibangun. Ukuran per perangkat dan FPS belum diukur. Uji AdMob, perlindungan anak, UMP dan update dari jalur Play masih diperlukan. SDK Google Mobile Ads menambah akses jaringan dan dependensi WebView.

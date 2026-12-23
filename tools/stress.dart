@@ -18,9 +18,15 @@ void main(List<String> args) {
       if (game.last != value || value < 1 || value > 6)
         throw StateError('Dadu seed $seed langkah $turns');
       if (turns % 37 == 0) game = MatchState.load(game.data());
+      final previous = List<int>.of(game.pos);
       if (game.pending != 0) game.move(game.best());
-      final expected =
-          game.won || value == 6 ? before : (before + 1) % game.count;
+      final captured = previous
+          .asMap()
+          .entries
+          .any((e) => e.value >= 0 && game.pos[e.key] == -1);
+      final expected = game.won || captured || value == 6
+          ? before
+          : (before + 1) % game.count;
       final winners = [
         for (int p = 0; p < game.count; p++)
           if (game.done(p) == 4) p,

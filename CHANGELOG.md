@@ -1,5 +1,9 @@
 # Riwayat
 
+## 7.0.2 (4007)
+
+- Tendangan, bonus giliran, petak aman, finis otomatis, strategi bot dan panduan bermain baru.
+
 ## 7.0.1 (4006) • Belum dirilis
 
 - Timer splash 600 ms, pemuatan efek kemenangan setelah papan tampil, dan skrip AAB dengan kunci upload khusus Play.

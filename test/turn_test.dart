@@ -13,7 +13,34 @@ class CountingRandom extends Six {
   }
 }
 
+class One extends Six {
+  @override
+  int nextInt(int max) => 0;
+}
+
 void main() {
+  testWidgets('Exact finish after landing with other moves available',
+      (tester) async {
+    final g = MatchState(2, false)..pos.setRange(0, 4, [46, 10, 9, 0]);
+    final t = TurnController(One(), (_) {}, (_) {})
+      ..reduced = true
+      ..start(g);
+    t.human();
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(t.game.pos.first, 47);
+    expect(t.game.turn, 1);
+    await tester.pump(const Duration(milliseconds: 500));
+    t.dispose();
+  });
+  test('Ties and six stay manual', () {
+    for (final n in [1, 6]) {
+      final g = MatchState(2, false)
+        ..pos.setRange(0, 4, [47 - n, 46, 2, -1])
+        ..roll(n);
+      expect(g.autoFinish, isNull);
+    }
+  });
+
   testWidgets('Human chooses which pawn leaves and which moves',
       (tester) async {
     for (final positions in [
@@ -159,7 +186,7 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
   });
   test(
-    'Bot prefers finish, then progress, and rejects moves without dice',
+    'Bot prefers finish, then capture, and rejects moves without dice',
     () {
       final g = MatchState(4, true);
       expect(g.best, throwsStateError);
@@ -167,7 +194,7 @@ void main() {
       g.roll(1);
       expect(g.best(), 0);
       g.pos[0] = 47;
-      expect(g.best(), 3);
+      expect(g.best(), 1);
     },
   );
   test(

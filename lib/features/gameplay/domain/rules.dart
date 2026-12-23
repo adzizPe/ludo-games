@@ -61,20 +61,44 @@ class MatchState {
         for (int i = turn * 4; i < turn * 4 + 4; i++)
           if (pending > 0 && (pos[i] < 0 ? pending == 6 : target(i) <= 47)) i,
       ];
+  Map<int, int> victims(int i) {
+    final dest = target(i);
+    if (dest > 42 || dest % 11 == 0 || dest % 11 == 9) return {};
+    return {
+      for (int j = 0; j < pos.length; j++)
+        if (team(j) != team(i) &&
+            pos[j] >= 0 &&
+            pos[j] <= 42 &&
+            cell(j, pos[j]) == cell(i, dest))
+          j: pos[j]
+    };
+  }
+
+  int? get autoFinish {
+    if (pending == 6) return null;
+    final exact = choices.where((i) => target(i) == 47).toList();
+    return exact.length == 1 ? exact.single : null;
+  }
+
   void roll(int n) {
     if (won || pending != 0 || n < 1 || n > 6) throw StateError('Dadu');
     pending = last = n;
     if (choices.isEmpty) _advance();
   }
 
-  void _advance() {
-    if (pending != 6 && !won) turn = (turn + 1) % count;
+  void _advance({bool capture = false}) {
+    if (!capture && pending != 6 && !won) turn = (turn + 1) % count;
     pending = 0;
   }
 
-  void move(int i) {
+  Map<int, int> move(int i) {
     if (!choices.contains(i)) throw StateError('Pion');
+    final captured = victims(i);
+    for (final j in captured.keys) {
+      pos[j] = -1;
+    }
     pos[i] = target(i);
-    _advance();
+    _advance(capture: captured.isNotEmpty);
+    return captured;
   }
 }
