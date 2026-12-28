@@ -15,6 +15,11 @@ import 'original_art.dart';
 import 'daily.dart';
 import 'menu_ads.dart';
 
+import 'collection.dart';
+import 'network.dart';
+import 'package:flutter/foundation.dart' show kDebugMode, listEquals;
+part 'boutique.dart';
+part 'lobby.dart';
 part 'dialogs.dart';
 part '../features/gameplay/presentation/board.dart';
 
@@ -73,6 +78,107 @@ class _Game extends State<Game> with WidgetsBindingObserver {
     effect,
     store.save,
   );
+  late final room = OnlineRoom(roomChanged, receiveTable, endRoom);
+  static const endpoint = String.fromEnvironment('LUDO_SERVER',
+      defaultValue: 'https://129.226.88.24');
+  final pin = TextEditingController();
+  int capacity = 2;
+  String notice = '';
+  Map<String, dynamic>? queued;
+  bool get online => turns.online;
+  void roomChanged() {
+    if (!mounted) return;
+    turns.connected = room.linked;
+    setState(() {
+      if (online) _boardStage = null;
+    });
+  }
+
+  void endRoom(String reason) {
+    if (!mounted) return;
+    if (g.won && online) return;
+    if (busy) {
+      queued = {'end': reason};
+      return;
+    }
+    if (online)
+      leave();
+    else
+      room.close();
+    setState(() {
+      notice = reason;
+      panel = 'online';
+    });
+  }
+
+  void receiveTable(Map<String, dynamic> packet) {
+    try {
+      applyTable(packet);
+    } on FormatException {
+      endRoom('Data permainan tidak valid.');
+    }
+  }
+
+  void applyTable(Map<String, dynamic> packet) {
+    if (!mounted) return;
+    if (packet['end'] != null) {
+      endRoom(packet['end']);
+      return;
+    }
+    if (busy) {
+      queued = packet;
+      return;
+    }
+    final rev = packet['rev'] as int;
+    final snapshot = MatchState.load(Map<String, dynamic>.from(packet['game']),
+        allowWinner: true);
+    if (snapshot.cpu || snapshot.count != room.total)
+      throw const FormatException();
+    turns.deadline = DateTime.now().add(Duration(milliseconds: packet['left']));
+    turns.seconds.value = (packet['left'] / 1000).ceil();
+    if (rev <= room.rev) return;
+    final event = packet['event'];
+    bool replay = false;
+    if (online && rev == room.rev + 1 && event is Map && !g.won) {
+      final check = MatchState.load(g.data());
+      final roll = event['roll'], pawn = event['pawn'];
+      if (roll is int && roll >= 1 && roll <= 6 && g.pending == 0) {
+        check.roll(roll);
+        if (check.autoFinish != null) check.move(check.autoFinish!);
+      } else if (roll == null && pawn is int && check.choices.contains(pawn)) {
+        check.move(pawn);
+      } else {
+        throw const FormatException();
+      }
+      replay = check.turn == snapshot.turn &&
+          check.pending == snapshot.pending &&
+          check.last == snapshot.last &&
+          listEquals(check.pos, snapshot.pos);
+    }
+    room.rev = rev;
+    turns
+      ..send = room.play
+      ..seat = room.seat
+      ..connected = true;
+    if (replay) {
+      turns.replay(packet['event']);
+      return;
+    }
+    setState(() {
+      playing = true;
+      panel = snapshot.won ? 'win' : '';
+      _boardStage = null;
+    });
+    turns.start(snapshot);
+    syncMusic();
+  }
+
+  void disconnectRoom() {
+    queued = null;
+    room.close();
+    turns.send = null;
+  }
+
   final gridKey = GlobalKey();
   final diceKeys = List.generate(4, (_) => GlobalKey());
   MatchState get g => turns.game;
@@ -82,6 +188,45 @@ class _Game extends State<Game> with WidgetsBindingObserver {
   late double musicVolume = store.volume('musicVolume'),
       soundVolume = store.volume('soundVolume');
   late int count = store.players;
+  late final wallet = Wallet(widget.prefs, store.write);
+  late final Timer ticker;
+  bool watching = false, scenes = false;
+  String shopMessage = '';
+  void watch(int n) async {
+    if (watching || wallet.complete(n)) return;
+    if (ads?.ready != true) {
+      shopMessage = 'Iklan belum tersedia. Coba lagi nanti.';
+      refreshShop();
+      return;
+    }
+    watching = true;
+    shopMessage = 'Memuat iklan...';
+    refreshShop();
+    final earned = await ads!.reward(
+        () => mounted && !paused && !requiredUpdate && panel == 'missions',
+        () => wallet.earn(n));
+    watching = false;
+
+    shopMessage = earned
+        ? '+$n koin diterima!'
+        : 'Iklan belum selesai atau tidak tersedia.';
+    if (mounted) setState(() {});
+  }
+
+  bool get activePlay =>
+      playing &&
+      (!online || room.linked) &&
+      !paused &&
+      !requiredUpdate &&
+      panel.isEmpty &&
+      !watching;
+  void refreshShop() {
+    if (mounted)
+      setState(() {
+        _boardStage = null;
+      });
+  }
+
   String panel = '';
   late Attendance attendance =
       Attendance.read(widget.prefs.get(Attendance.key));
@@ -172,6 +317,14 @@ class _Game extends State<Game> with WidgetsBindingObserver {
   @override
   void initState() {
     super.initState();
+    ticker = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (online)
+        turns.seconds.value =
+            (turns.deadline.difference(DateTime.now()).inMilliseconds / 1000)
+                .ceil()
+                .clamp(0, 30);
+      if (wallet.tick(activePlay)) setState(() {});
+    });
     WidgetsBinding.instance.addObserver(this);
     turns.addListener(_changed);
     if (musicVolume == 0) {
@@ -207,6 +360,13 @@ class _Game extends State<Game> with WidgetsBindingObserver {
   }
 
   void _changed() {
+    if (!busy && online && queued != null) {
+      final next = queued!;
+      queued = null;
+      scheduleMicrotask(() {
+        if (mounted && online) receiveTable(next);
+      });
+    }
     if (g.won) {
       setState(() => panel = 'win');
       syncMusic();
@@ -237,6 +397,7 @@ class _Game extends State<Game> with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
+    wallet.flush();
     paused = state != AppLifecycleState.resumed;
     if (paused) {
       flushVolumes();
@@ -263,6 +424,10 @@ class _Game extends State<Game> with WidgetsBindingObserver {
     WidgetsBinding.instance.removeObserver(this);
     _splashTimer?.cancel();
     flushVolumes();
+    ticker.cancel();
+    wallet.flush();
+    room.close();
+    pin.dispose();
     turns.dispose();
     ads?.dispose();
     audio.dispose();
@@ -308,6 +473,9 @@ class _Game extends State<Game> with WidgetsBindingObserver {
   void open(String s) {
     if (busy) return;
     flushVolumes();
+    if (s == 'missions') wallet.resetDay();
+    if (playing && panel.isEmpty) wallet.flush();
+    shopMessage = '';
     setState(() => panel = s);
     turns.enable(playing && panel.isEmpty);
   }
@@ -315,6 +483,7 @@ class _Game extends State<Game> with WidgetsBindingObserver {
   void leave() {
     if (!busy) {
       _boardStage = null;
+      if (online) disconnectRoom();
       turns.enable(false);
       setState(() {
         playing = false;
@@ -326,7 +495,12 @@ class _Game extends State<Game> with WidgetsBindingObserver {
 
   void back() {
     if (busy || splash || paused) return;
-    if (panel == 'help') {
+    if (panel == 'online' && room.active) {
+      room.close();
+      roomChanged();
+      return;
+    }
+    if (panel == 'help' || panel == 'missions' || panel == 'shop') {
       open('settings');
     } else if (panel == 'win') {
       atBreak(leave);
@@ -335,7 +509,7 @@ class _Game extends State<Game> with WidgetsBindingObserver {
     } else if (panel != '') {
       open('');
     } else if (playing) {
-      open('pause');
+      open(online ? 'leave' : 'pause');
     } else {
       open('exit');
     }
@@ -485,7 +659,13 @@ class _Game extends State<Game> with WidgetsBindingObserver {
                         child: IgnorePointer(
                             ignoring:
                                 panel.isNotEmpty || paused || requiredUpdate,
-                            child: RepaintBoundary(child: stage())))),
+                            child: Stack(fit: StackFit.expand, children: [
+                              if (playing && wallet.bg > 0)
+                                RepaintBoundary(
+                                    child:
+                                        CustomPaint(painter: Vista(wallet.bg))),
+                              RepaintBoundary(child: stage())
+                            ])))),
                 if (panel.isNotEmpty || requiredUpdate)
                   const ColoredBox(color: Color(0x97031d51)),
                 IgnorePointer(

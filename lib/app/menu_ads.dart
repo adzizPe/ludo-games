@@ -108,6 +108,51 @@ class MenuAds {
         }));
   }
 
+  Future<bool> reward(bool Function() allowed, VoidCallback grant) async {
+    if (disposed || showing || !ready) return false;
+    final result = Completer<bool>();
+    bool earned = false;
+    showing = true;
+    Timer? timer;
+    void finish(RewardedAd? ad) {
+      if (result.isCompleted) return;
+      timer?.cancel();
+      ad?.dispose();
+      showing = false;
+      result.complete(earned);
+    }
+
+    timer = Timer(const Duration(seconds: 18), () => finish(null));
+    try {
+      await RewardedAd.load(
+          adUnitId: 'ca-app-pub-8957974802215246/2867386504',
+          request: const AdRequest(nonPersonalizedAds: true),
+          rewardedAdLoadCallback: RewardedAdLoadCallback(
+              onAdFailedToLoad: (_) => finish(null),
+              onAdLoaded: (ad) {
+                if (result.isCompleted) {
+                  ad.dispose();
+                  return;
+                }
+                timer?.cancel();
+                if (disposed || !ready || !allowed()) {
+                  finish(ad);
+                  return;
+                }
+                ad.fullScreenContentCallback = FullScreenContentCallback(
+                    onAdDismissedFullScreenContent: (_) => finish(ad),
+                    onAdFailedToShowFullScreenContent: (_, __) => finish(ad));
+                ad.show(onUserEarnedReward: (_, __) {
+                  if (!earned) grant();
+                  earned = true;
+                }).catchError((Object _) => finish(ad));
+              }));
+    } on Exception {
+      finish(null);
+    }
+    return result.future;
+  }
+
   void transition(VoidCallback next) {
     if (showing || disposed) return;
     final ad = _ad;

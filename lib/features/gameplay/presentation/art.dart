@@ -185,10 +185,90 @@ class Celebration extends StatelessWidget {
 
 class CardDie extends CustomPainter {
   final int value;
-  CardDie(this.value);
+  final Color tone;
+  final int skin;
+  CardDie(this.value, [this.tone = ui.navy, this.skin = 0]);
   @override
   void paint(Canvas c, Size size) {
-    final paint = Paint()..color = ui.navy;
+    final paint = Paint()..color = tone;
+    if (skin > 0) {
+      c.save();
+      c.scale(size.width / 100, size.height / 100);
+      c.clipRRect(RRect.fromRectAndRadius(
+          const Rect.fromLTWH(2, 2, 96, 96), const Radius.circular(18)));
+      final gleam = Paint()..color = tone.withValues(alpha: .28);
+      if (skin == 1) {
+        for (int i = 0; i < 5; i++) {
+          final x = 20.0 * i;
+          c.drawPath(
+              Path()
+                ..moveTo(x, 100)
+                ..quadraticBezierTo(x + 18, 75, x + 5, 54 - i * 6)
+                ..quadraticBezierTo(x + 35, 77, x + 20, 100),
+              gleam);
+        }
+      } else if (skin == 2) {
+        for (int i = 0; i < 4; i++) {
+          c.translate(100, 0);
+          c.rotate(pi / 2);
+          c.drawPath(
+              Path()
+                ..moveTo(0, 0)
+                ..lineTo(48, 0)
+                ..lineTo(50, 24)
+                ..close(),
+              gleam);
+        }
+      } else if (skin == 3) {
+        gleam
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2;
+        for (double r = 15; r <= 65; r += 10) {
+          c.drawCircle(const Offset(50, 50), r, gleam);
+        }
+      } else if (skin == 4) {
+        c.translate(50, 50);
+        c.rotate(-.55);
+        for (double r = 13; r < 45; r += 12) {
+          c.drawOval(
+              Rect.fromCenter(center: Offset.zero, width: 130, height: r),
+              gleam
+                ..style = PaintingStyle.stroke
+                ..strokeWidth = 2);
+        }
+      } else {
+        for (int i = 0; i < 4; i++) {
+          c.translate(100, 0);
+          c.rotate(pi / 2);
+          c.drawPath(
+              Path()
+                ..moveTo(30, 4)
+                ..lineTo(50, 14)
+                ..lineTo(70, 4)
+                ..lineTo(50, 8)
+                ..close(),
+              paint);
+        }
+      }
+      c.restore();
+    }
+    if (skin == 5) {
+      for (final x in [.11, .89]) {
+        for (final y in [.11, .89]) {
+          final a = Offset(x * size.width, y * size.height);
+          final d = size.width * .047;
+          c.drawPath(
+              Path()
+                ..moveTo(a.dx, a.dy - d)
+                ..lineTo(a.dx + d, a.dy)
+                ..lineTo(a.dx, a.dy + d)
+                ..lineTo(a.dx - d, a.dy)
+                ..close(),
+              paint);
+        }
+      }
+    }
+
     for (final n in const [
       <int>[],
       [4],
@@ -206,7 +286,7 @@ class CardDie extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(CardDie old) => old.value != value;
+  bool shouldRepaint(CardDie old) => old.value != value || old.skin != skin;
 }
 
 class PartyBurst extends StatelessWidget {

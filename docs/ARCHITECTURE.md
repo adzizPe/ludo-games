@@ -1,5 +1,7 @@
 # Arsitektur
 
+Mode online memakai server Node.js satu proses. Lihat [operasi dan pengujian](ONLINE.md). Snapshot daring terpisah dari GameStore.
+
 - main.dart mengunci potret dan menyiapkan SharedPreferences. app/game.dart mengelola splash, menu, papan, lifecycle dan navigasi lokal. Dialog ada di app/dialogs.dart.
 - features/gameplay/domain adalah Dart murni. MatchState memvalidasi snapshot dan langkah. BotStrategy menilai pilihan yang sudah legal.
 - application/turn_controller.dart mengunci input, menjadwalkan animasi langkah dan mengatur bot. ChangeNotifier membangun ulang wilayah papan. Audio dan penyimpanan masuk melalui callback.

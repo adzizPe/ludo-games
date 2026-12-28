@@ -41,7 +41,8 @@ class TurnController extends ChangeNotifier {
   final faces = List<int>.filled(4, 1);
   void _clock({bool reset = false}) {
     _countdown?.cancel();
-    if (reset) seconds.value = 30;
+    if (reset && !online) seconds.value = 30;
+    if (online) return;
     if (!canRoll) return;
     final initial = seconds.value;
     _countdown = Timer.periodic(const Duration(seconds: 1), (timer) {
@@ -57,7 +58,22 @@ class TurnController extends ChangeNotifier {
   Completer<void>? _delay;
   Completer<void>? _resume;
 
-  bool get available => _enabled && !_closed && !_paused && !busy && !game.won;
+  void Function(int)? send;
+  int seat = 0;
+  bool connected = false;
+  bool get online => send != null;
+  bool get mine => !online || (game.turn == seat && connected);
+  DateTime deadline = DateTime.now();
+  void replay(Map event) {
+    if (event['roll'] != null) {
+      _roll(event['roll']);
+    } else {
+      _move(event['pawn']);
+    }
+  }
+
+  bool get available =>
+      mine && _enabled && !_closed && !_paused && !busy && !game.won;
   bool get canRoll => available && !game.bot && game.pending == 0;
 
   void start(MatchState next) {
@@ -70,7 +86,7 @@ class TurnController extends ChangeNotifier {
     returning = {};
     moving = step = -1;
     hint = '';
-    save(game);
+    if (!online) save(game);
     enable(true);
   }
 
@@ -115,14 +131,26 @@ class TurnController extends ChangeNotifier {
   }
 
   void human() {
-    if (canRoll) _roll();
+    if (canRoll) {
+      if (online) {
+        send!(-1);
+      } else {
+        _roll();
+      }
+    }
   }
 
   void select(int i) {
-    if (available && !game.bot && game.choices.contains(i)) _move(i);
+    if (available && !game.bot && game.choices.contains(i)) {
+      if (online) {
+        send!(i);
+      } else {
+        _move(i);
+      }
+    }
   }
 
-  Future<void> _roll() async {
+  Future<void> _roll([int? remote]) async {
     busy = true;
     _clock();
     hint = 'Dadu berputar…';
@@ -130,10 +158,10 @@ class TurnController extends ChangeNotifier {
       notifyListeners();
       if (!await _wait(480)) return;
     }
-    final result = 1 + random.nextInt(6);
+    final result = remote ?? (1 + random.nextInt(6));
     // Persist the outcome immediately. Keep showing the old player until landing.
     final resolved = MatchState.load(game.data())..roll(result);
-    save(resolved);
+    if (!online) save(resolved);
     flight = result;
     rollId++;
     _impacted = false;
@@ -178,7 +206,7 @@ class TurnController extends ChangeNotifier {
     }
     returning = game.move(i);
     moving = -1;
-    save(game);
+    if (!online) save(game);
     if (returning.isNotEmpty) {
       effect('capture');
       hint = 'Lawan tertendang! Lempar lagi';

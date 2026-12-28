@@ -1,5 +1,21 @@
 # Audit stabilisasi Ludo Games
 
+## 7.0.3 (4008)
+
+AAB 55.640.865 byte. Bundletool, CRC, jarsigner dan sertifikat upload 4007 cocok. Alamat VPS dan ID reward diperiksa pada tiga ABI. Analyzer bersih, 60 tes Flutter, 5 tes server, 10.000 simulasi, audio dan sinkronisasi lokal 2-4 klien lulus. Belum diuji lewat Play di dua HP atau dengan iklan produksi. APK tidak dibangun.
+
+## Alamat bawaan VPS
+
+Lobi tanpa input alamat. 19 tes tata letak dan online serta 3 render lulus. Skrip pemasangan diperiksa secara sintaksis. VPS, TLS, timer perpanjangan dan jaringan luar belum diuji.
+
+## Main Online
+
+60 tes aplikasi, 4 tes paket, 5 tes Node, 3 render dan 300 simulasi lulus. Analyzer aplikasi dan paket bersih. Pada 320 x 480 posisi tombol keluar semula melewati batas. Aksi tambahan kini mengikuti tombol keluar di tata letak ringkas. tools/online_check.dart mencocokkan 268, 485 dan 528 aksi melalui Socket.IO loopback dengan aturan Dart untuk 2, 3 dan 4 pemain. Batas frekuensi produksi dilonggarkan khusus proses simulasi. Pengujian lokal belum mencakup dua HP, VPS, latensi internet atau beban produksi. Tidak ada build Android.
+
+## Misi dan Toko
+
+58 tes aplikasi dan 4 tes paket lulus. Setelah pengetatan validasi saldo, tes dompet dan render toko pada 320, 360 dan 412 px lulus. Analyzer bersih. Saldo 2000 hanya untuk preview_shop.dart. Iklan produksi, perangkat fisik dan sinkronisasi lintas perangkat belum diuji. Tidak membangun APK atau AAB.
+
 ## 7.0.2 (4007)
 
 Tes awal menemukan lawan tetap di posisi 1. Setelah revisi, 57 tes aplikasi, 4 tes paket, 3 render, analyzer, audio dan 10.000 simulasi lulus. Simulasi memeriksa bonus berdasarkan pion yang kembali ke rumah. AAB 53.654.926 byte lolos bundletool, CRC dan pemeriksaan sertifikat upload. Belum diuji di perangkat atau diunggah ke Play.

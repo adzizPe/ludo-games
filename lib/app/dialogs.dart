@@ -27,6 +27,17 @@ extension _Dialogs on _Game {
       previousMusic: musicVolume > 0 ? musicVolume : 1,
       previousSfx: soundVolume > 0 ? soundVolume : 1,
       count: count,
+      extras: Row(children: [
+        Expanded(
+            child: ui.Jewel('Misi', Icons.flag_rounded, ui.ocean,
+                () => open('missions'), click,
+                compact: true)),
+        const SizedBox(width: 8),
+        Expanded(
+            child: ui.Jewel('Toko', Icons.storefront_rounded, ui.mint,
+                () => open('shop'), click,
+                compact: true))
+      ]),
       changed: changeSettings,
       click: click,
       close: back,
@@ -36,6 +47,7 @@ extension _Dialogs on _Game {
       exit: () => open(playing ? 'leave' : 'exit'));
 
   Widget dialog() {
+    if (panel == 'missions' || panel == 'shop') return boutique();
     if (panel == 'daily')
       return AttendanceCard(
           key: const ValueKey('daily'),
@@ -78,12 +90,7 @@ extension _Dialogs on _Game {
                           if (current == 'invalid')
                             note(
                                 'Simpanan rusak atau tidak kompatibel. Data tetap ada sampai kamu menyetujui permainan baru.'),
-                          if (current == 'online') ...[
-                            const Icon(Icons.cloud_off_rounded,
-                                size: 52, color: ui.ocean),
-                            note(
-                                'Main online belum tersedia. Sambil menunggu, ajak teman bermain di satu HP atau lawan komputer.'),
-                          ],
+                          if (current == 'online') lobby(),
                           if (current == 'mode') ...[
                             note('Jumlah pemain'),
                             ui.PlayerChoices(
@@ -92,7 +99,8 @@ extension _Dialogs on _Game {
                                 select: choosePlayers),
                             const SizedBox(height: 20),
                           ],
-                          if (current == 'mode' || current == 'online') ...[
+                          if (current == 'mode' ||
+                              current == 'online' && !room.active) ...[
                             button('Vs Komputer', Icons.smart_toy_rounded,
                                 ui.ocean, () => ask(true),
                                 id: 'Pilih komputer'),
@@ -129,8 +137,9 @@ extension _Dialogs on _Game {
                                     '${names[g.team(g.turn * 4)]} menang!',
                                     style: ui.title(25),
                                     textAlign: TextAlign.center)),
-                            button('Main lagi', Icons.replay_rounded, ui.mint,
-                                () => atBreak(() => start(g.cpu))),
+                            if (!online)
+                              button('Main lagi', Icons.replay_rounded, ui.mint,
+                                  () => atBreak(() => start(g.cpu))),
                             button('Menu', Icons.home_rounded, ui.ocean,
                                 () => atBreak(leave)),
                           ],
@@ -147,11 +156,17 @@ extension _Dialogs on _Game {
                             button('Batal', Icons.undo_rounded, ui.coral, back),
                           ],
                           if (current == 'exit' || current == 'leave') ...[
-                            note(playing
-                                ? 'Kamu bisa melanjutkan permainan ini dari menu utama.'
-                                : 'Tutup Ludo Games sekarang?'),
+                            note(online
+                                ? "Keluar akan mengakhiri pertandingan untuk semua pemain."
+                                : playing
+                                    ? 'Kamu bisa melanjutkan permainan ini dari menu utama.'
+                                    : 'Tutup Ludo Games sekarang?'),
                             button(
-                                playing ? 'Simpan & keluar' : 'Keluar',
+                                online
+                                    ? 'Keluar room'
+                                    : playing
+                                        ? 'Simpan & keluar'
+                                        : 'Keluar',
                                 Icons.logout_rounded,
                                 ui.coral,
                                 playing ? leave : () => SystemNavigator.pop()),

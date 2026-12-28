@@ -236,7 +236,10 @@ void main() {
   ) async {
     final prefs = await launch(tester, {});
     await press(tester, 'Main Online');
-    expect(find.textContaining('belum tersedia'), findsOneWidget);
+    expect(find.text('Alamat server'), findsNothing);
+    expect(find.text('Main cepat'), findsOneWidget);
+    expect(find.text('Buat room'), findsOneWidget);
+    expect(find.text('Gabung room'), findsOneWidget);
     await press(tester, 'Mabar satu HP');
     await press(tester, 'Pengaturan');
     await press(tester, '3P');

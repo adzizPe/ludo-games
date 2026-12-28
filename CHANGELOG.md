@@ -1,5 +1,13 @@
 # Riwayat
 
+## 7.0.3 (4008)
+
+- Lobi terhubung ke alamat bawaan tanpa kolom server. Paket VPS disediakan terpisah.
+
+- Main Online memakai Socket.IO untuk 2 sampai 4 pemain, kode privat, antrean cepat, ping, batas waktu dan sambung ulang.
+
+- Misi harian, iklan berhadiah sukarela, saldo lokal dan Toko dengan lima dadu serta lima latar permainan.
+
 ## 7.0.2 (4007)
 
 - Tendangan, bonus giliran, petak aman, finis otomatis, strategi bot dan panduan bermain baru.

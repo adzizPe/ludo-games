@@ -332,7 +332,7 @@ class CrownMenu extends StatelessWidget {
                                   ocean, bot, click),
                               Jewel('Main Online', Icons.public_rounded, amber,
                                   online, click,
-                                  description: 'Main Online, belum tersedia'),
+                                  description: 'Main Online'),
                               Jewel('Mabar', Icons.groups_rounded, plum, local,
                                   click),
                             ]))),
@@ -510,6 +510,7 @@ class SoundSettings extends StatefulWidget {
   final void Function(double music, double sfx, int count) changed;
   final VoidCallback close, click, help, exit;
   final VoidCallback? reset, privacy;
+  final Widget? extras;
   const SoundSettings(
       {super.key,
       this.previousMusic = .6,
@@ -523,6 +524,7 @@ class SoundSettings extends StatefulWidget {
       required this.help,
       required this.exit,
       this.privacy,
+      this.extras,
       this.reset});
   @override
   State<SoundSettings> createState() => _SoundSettingsState();
@@ -661,11 +663,13 @@ class _SoundSettingsState extends State<SoundSettings> {
           Jewel('Bantuan', Icons.help_outline_rounded,
               widget.reset == null ? mint : ocean, widget.help, widget.click)
         ],
+        if (!compactActions && widget.extras != null) widget.extras!,
         if (widget.privacy != null)
           Jewel('Privasi iklan', Icons.privacy_tip_rounded, ocean,
               widget.privacy!, widget.click),
         Jewel(widget.reset == null ? 'Keluar' : 'Simpan & keluar',
-            Icons.logout_rounded, coral, widget.exit, widget.click)
+            Icons.logout_rounded, coral, widget.exit, widget.click),
+        if (compactActions && widget.extras != null) widget.extras!
       ]));
 }
 

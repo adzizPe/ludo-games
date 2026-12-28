@@ -9,9 +9,11 @@ class DiceFlight extends StatefulWidget {
   final int result;
   final VoidCallback onLanded;
   final VoidCallback? onImpact;
+  final List<Color>? skin;
   const DiceFlight(
       {super.key,
       this.origin,
+      this.skin,
       required this.result,
       required this.onLanded,
       this.onImpact})
@@ -57,7 +59,7 @@ class _Flight extends State<DiceFlight> with SingleTickerProviderStateMixin {
   Widget build(BuildContext context) => IgnorePointer(
       child: RepaintBoundary(
           child: CustomPaint(
-              painter: _Cube(widget.result, motion, widget.origin),
+              painter: _Cube(widget.result, motion, widget.origin, widget.skin),
               child: const SizedBox.expand())));
 }
 
@@ -65,7 +67,9 @@ class _Cube extends CustomPainter {
   final Offset? origin;
   final int result;
   final Animation<double> motion;
-  _Cube(this.result, this.motion, this.origin) : super(repaint: motion);
+  final List<Color>? skin;
+  _Cube(this.result, this.motion, this.origin, this.skin)
+      : super(repaint: motion);
   static const spots = <List<int>>[
     [],
     [4],
@@ -174,7 +178,8 @@ class _Cube extends CustomPainter {
       final light = (.35 + .54 * normal.$3 - .37 * normal.$2 - .22 * normal.$1)
           .clamp(0.0, 1.0)
           .toDouble();
-      final base = Color.lerp(const Color(0xff8098cc), Colors.white, light)!;
+      final base = Color.lerp(skin?.first ?? const Color(0xff8098cc),
+          skin?[1] ?? Colors.white, light)!;
       final face = shape(0, 0, 1, .11);
       c.drawPath(
           face,
@@ -183,24 +188,42 @@ class _Cube extends CustomPainter {
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
                 colors: [
-                  Color.lerp(base, Colors.white, .65)!,
+                  Color.lerp(base, skin?.last ?? Colors.white, .65)!,
                   base,
-                  Color.lerp(base, const Color(0xff607bac), .25)!
+                  Color.lerp(base, skin?.first ?? const Color(0xff607bac), .65)!
                 ]).createShader(face.getBounds()));
       c.drawPath(
           face,
           Paint()
-            ..color = Color.lerp(base, const Color(0xff6179a8), .21)!
+            ..color =
+                skin?.last ?? Color.lerp(base, const Color(0xff6179a8), .21)!
             ..style = PaintingStyle.stroke
             ..strokeWidth = scale * .032
             ..strokeJoin = StrokeJoin.round);
+      if (skin != null) {
+        final trim = Paint()
+          ..color = skin!.last.withValues(alpha: .68)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = scale * .014;
+        c.drawPath(shape(0, 0, .90, .16), trim);
+        if (skin!.last == const Color(0xffffd562)) {
+          for (final u in [-.8, .8]) {
+            for (final v in [-.8, .8]) {
+              c.drawPath(shape(u, v, .058, .015), Paint()..color = skin!.last);
+            }
+          }
+        }
+      }
       for (final index in spots[values[i]]) {
         final u = (index % 3 - 1) * .54, v = (index ~/ 3 - 1) * .54;
         c.drawPath(
             shape(u, v + .021, .174, .174), Paint()..color = Colors.white70);
         final pip = shape(u, v, .161, .161);
-        final tone =
-            values[i] == 1 ? const Color(0xffcf172b) : const Color(0xff081739);
+        final tone = skin != null
+            ? skin!.last
+            : values[i] == 1
+                ? const Color(0xffcf172b)
+                : const Color(0xff081739);
         c.drawPath(
             pip,
             Paint()
@@ -215,5 +238,8 @@ class _Cube extends CustomPainter {
 
   @override
   bool shouldRepaint(_Cube old) =>
-      old.origin != origin || old.result != result || old.motion != motion;
+      old.skin != skin ||
+      old.origin != origin ||
+      old.result != result ||
+      old.motion != motion;
 }

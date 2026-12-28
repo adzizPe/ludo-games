@@ -1,5 +1,9 @@
 # Aturan varian Azurium
 
+Online memakai waktu server 30 detik untuk melempar dan 30 detik untuk memilih. Setelah waktu pilihan habis, server menggerakkan pion sah pertama. Waktu tetap berjalan saat aplikasi di latar belakang. Keluar secara sengaja mengakhiri pertandingan.
+
+Misi di Pengaturan memberi 1, 2 dan 3 koin per iklan yang dikonfirmasi SDK, serta 8 koin setelah 30 menit bermain aktif. Tiap misi berlaku sekali per tanggal lokal. Saldo dan pembelian disimpan per perangkat pada collection.v1. Desain vektor dibuat di Flutter dan tidak memengaruhi angka dadu.
+
 - Dua pemain memakai biru dan emas. Tiga memakai biru, merah, emas. Empat menambahkan hijau.
 - Pion di markas bernilai -1. Angka enam dapat mengeluarkan pion ke posisi 0 atau memajukan pion aktif enam langkah. Enam memberi giliran lagi termasuk bila tak ada langkah legal. Tidak ada penalti tiga kali enam.
 - Posisi relatif 0–42 memakai lintasan umum 44 petak dengan selisih awal 11 petak per tim.

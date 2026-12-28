@@ -44,7 +44,7 @@ extension _Board on _Game {
                       blurRadius: ready ? 6 : 2,
                       offset: const Offset(0, 2))
                 ]),
-            child: CustomPaint(painter: CardDie(turns.faces[player]))));
+            child: skinDie(wallet.die, turns.faces[player])));
     return ui.TeamBadge(
         die: SizedBox.square(
             key: diceKeys[player],
@@ -241,15 +241,21 @@ extension _Board on _Game {
     final team = names[g.team(g.turn * 4)];
     final id = turns.rollId;
     final activeCorner = corner(g.turn * 4);
-    final status = busy
-        ? 'Giliran $team'
-        : g.bot
-            ? 'Giliran bot'
-            : g.pending > 0
-                ? (g.pending == 6 && g.choices.any((i) => g.pos[i] < 0)
-                    ? '6 • Bisa keluar markas!'
-                    : 'Dadu ${g.pending} • Pilih pion')
-                : 'Giliran $team';
+    final status = online
+        ? (!room.linked
+            ? 'Menghubungkan ulang...'
+            : room.away
+                ? 'Lawan terputus'
+                : 'Kamu ${names[g.team(room.seat * 4)]} | ${g.turn == room.seat ? (g.pending == 0 ? "Lempar" : "Pilih pion") : "Giliran $team"}')
+        : busy
+            ? 'Giliran $team'
+            : g.bot
+                ? 'Giliran bot'
+                : g.pending > 0
+                    ? (g.pending == 6 && g.choices.any((i) => g.pos[i] < 0)
+                        ? '6 • Bisa keluar markas!'
+                        : 'Dadu ${g.pending} • Pilih pion')
+                    : 'Giliran $team';
     return Stack(fit: StackFit.expand, children: [
       Center(
           child: ConstrainedBox(
@@ -265,12 +271,16 @@ extension _Board on _Game {
                         10, compact ? 4 : 10, 10, compact ? 9 : 16),
                     child: Column(children: [
                       Row(children: [
-                        nav('Kembali', Icons.home_rounded, leave),
+                        nav('Kembali', Icons.home_rounded,
+                            online ? () => open('leave') : leave),
                         Expanded(
                             child: Padding(
                                 padding:
                                     const EdgeInsets.symmetric(horizontal: 6),
-                                child: !separateBubble && turns.canRoll && activeCorner < 2
+                                child: !online &&
+                                        !separateBubble &&
+                                        turns.canRoll &&
+                                        activeCorner < 2
                                     ? Align(
                                         alignment: activeCorner == 0
                                             ? Alignment.centerLeft
@@ -297,11 +307,22 @@ extension _Board on _Game {
                                                     width: 1.5)),
                                             child: FittedBox(
                                                 fit: BoxFit.scaleDown,
-                                                child: Text(status,
-                                                    style: ui.title(
-                                                        17, Colors.white))))))),
-                        nav('Pengaturan', Icons.settings_rounded,
-                            () => open('settings'))
+                                                child:
+                                                    Text(status, style: ui.title(17, Colors.white))))))),
+                        if (online)
+                          SizedBox(
+                              width: 55,
+                              child: Column(children: [
+                                Text('${room.ms} ms',
+                                    style: ui.title(12, Colors.white)),
+                                ValueListenableBuilder<int>(
+                                    valueListenable: turns.seconds,
+                                    builder: (_, n, child) => Text('${n}s',
+                                        style: ui.title(16, Colors.white)))
+                              ]))
+                        else
+                          nav('Pengaturan', Icons.settings_rounded,
+                              () => open('settings'))
                       ]),
                       gap,
                       if (extra > 140)
@@ -335,6 +356,12 @@ extension _Board on _Game {
                                                   if (turns.flight != null)
                                                     Positioned.fill(
                                                         child: ui.DiceFlight(
+                                                            skin: wallet
+                                                                        .die ==
+                                                                    0
+                                                                ? null
+                                                                : skins[wallet
+                                                                    .die],
                                                             key: ValueKey(
                                                                 'roll-$id'),
                                                             origin:

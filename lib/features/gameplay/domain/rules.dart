@@ -9,7 +9,7 @@ class MatchState {
     if (count < 2 || count > 4) throw ArgumentError.value(count);
     pos = List.filled(count * 4, -1);
   }
-  factory MatchState.load(Object? data) {
+  factory MatchState.load(Object? data, {bool allowWinner = false}) {
     const invalid = FormatException('Simpanan tidak valid');
     if (data is! Map<String, dynamic> ||
         (data.containsKey('version') &&
@@ -37,7 +37,8 @@ class MatchState {
       ..last = last;
     game.pos.setAll(0, positions.cast<int>());
     if ((pending != 0 && game.choices.isEmpty) ||
-        List.generate(count, game.done).contains(4)) throw invalid;
+        (List.generate(count, game.done).contains(4) &&
+            !(allowWinner && game.won && pending == 0))) throw invalid;
 
     return game;
   }

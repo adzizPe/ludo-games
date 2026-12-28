@@ -73,6 +73,10 @@ void main() {
       await capture('daily');
       await press(tester, 'Tutup absensi');
       await capture('menu');
+      await press(tester, 'Main Online');
+      await capture('online');
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
       await press(tester, 'Pengaturan');
       await capture('settings');
       await press(tester, 'Bantuan');

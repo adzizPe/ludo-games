@@ -1,6 +1,6 @@
 # Ludo Games di Google Play Console
 
-Versi yang disiapkan adalah 7.0.2 (4007), paket com.games.ludogames, pengembang Azurium Digital Studio. Kerjakan bagian 1 dan 2 sebelum unggah.
+Versi yang disiapkan adalah 7.0.3 (4008), paket com.games.ludogames, pengembang Azurium Digital Studio. Kerjakan bagian 1 dan 2 sebelum unggah.
 
 ## 1. Buat aplikasi
 
@@ -27,7 +27,7 @@ Referensi [Keamanan data SDK](https://developers.google.com/admob/android/privac
 
 Untuk AAB jalankan `powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools/build_play.ps1` dari root dengan Flutter di PATH. Skrip membaca upload.p12 dan password.dpapi di `%USERPROFILE%\.android\ludo-games-upload`. Perlindungan DPAPI terkait profil Windows. Cadangkan kunci dan sandi secara terpisah di penyimpanan terenkripsi sebelum mengganti profil. Jangan kirim kunci atau sandi lewat chat. APK internal tetap memakai tanda tangan debug.
 
-Periksa build/app/outputs/bundle/release/app-release.aab, sertifikat, versi, paket, target API dan izin. Pastikan 4007 belum digunakan di Play Console. Untuk rilis baru berikutnya, naikkan versionCode. Aktifkan Play App Signing pada penyiapan rilis. Gunakan perangkat terpisah bila tanda tangan APK lama berbeda. Jangan menghapus instalasi yang masih menyimpan pertandingan penting.
+Periksa build/app/outputs/bundle/release/app-release.aab, sertifikat, versi, paket, target API dan izin. Pastikan 4008 belum digunakan di Play Console. Untuk rilis baru berikutnya, naikkan versionCode. Aktifkan Play App Signing pada penyiapan rilis. Gunakan perangkat terpisah bila tanda tangan APK lama berbeda. Jangan menghapus instalasi yang masih menyimpan pertandingan penting.
 
 Referensi [penandatanganan Android](https://developer.android.com/studio/publish/app-signing) dan [penyiapan rilis](https://support.google.com/googleplay/android-developer/answer/9859348).
 
