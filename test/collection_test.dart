@@ -29,6 +29,11 @@ void main() {
     expect(w.seconds, 0);
     expect(w.complete(2), false);
     w.coins = 500;
+    expect(w.buy(5), true);
+    expect(w.buy(5), false);
+    expect(w.buy(10), true);
+    expect(read().die, 0);
+    expect(read().bg, 0);
     expect(w.equip(5), true);
     expect(w.equip(10), true);
     expect(read().coins, 0);

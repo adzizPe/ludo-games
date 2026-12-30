@@ -80,13 +80,17 @@ class Wallet {
   }
 
   bool has(int i) => i == 0 || owned & (1 << i) != 0;
+  bool buy(int i) {
+    if (i <= 0 || i >= prices.length || has(i) || coins < prices[i])
+      return false;
+    coins -= prices[i];
+    owned |= 1 << i;
+    flush();
+    return true;
+  }
+
   bool equip(int i, {bool scene = false}) {
-    if (i < 0 || i >= prices.length) return false;
-    if (!has(i)) {
-      if (coins < prices[i]) return false;
-      coins -= prices[i];
-      owned |= 1 << i;
-    }
+    if (i < 0 || i >= prices.length || !has(i)) return false;
     if (i > 5 || scene && i == 0) {
       bg = i == 0 ? 0 : i - 5;
     } else {

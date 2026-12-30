@@ -27,6 +27,7 @@ extension _Dialogs on _Game {
       previousMusic: musicVolume > 0 ? musicVolume : 1,
       previousSfx: soundVolume > 0 ? soundVolume : 1,
       count: count,
+      showPlayerCount: false,
       extras: Row(children: [
         Expanded(
             child: ui.Jewel('Misi', Icons.flag_rounded, ui.ocean,
@@ -38,13 +39,33 @@ extension _Dialogs on _Game {
                 () => open('shop'), click,
                 compact: true))
       ]),
-      changed: changeSettings,
+      changed: (music, sound, _) => changeSettings(music, sound),
       click: click,
       close: back,
       privacy: !playing && ads?.privacy == true ? ads!.options : null,
       help: () => open('help'),
       reset: playing ? () => open('reset') : null,
       exit: () => open(playing ? 'leave' : 'exit'));
+
+  Widget playerSetup(String current) {
+    final cpu = current == 'reset' ? g.cpu : current == 'cpu';
+    final replace = current == 'reset' || saved;
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      note('Jumlah pemain'),
+      ui.PlayerChoices(players: count, click: click, select: choosePlayers),
+      const SizedBox(height: 16),
+      instruction(
+          cpu ? Icons.smart_toy_rounded : Icons.groups_rounded,
+          cpu
+              ? 'Kamu melawan ${count - 1} bot.'
+              : '$count pemain bergiliran di satu HP.'),
+      if (replace)
+        note('Memulai permainan baru akan mengganti progres sebelumnya.'),
+      button(replace ? 'Mulai baru' : 'Mulai bermain', Icons.play_arrow_rounded,
+          ui.mint, () => start(cpu)),
+      if (replace) button('Batal', Icons.undo_rounded, ui.coral, back)
+    ]);
+  }
 
   Widget dialog() {
     if (panel == 'missions' || panel == 'shop') return boutique();
@@ -62,8 +83,8 @@ extension _Dialogs on _Game {
       'online': 'Main Online',
       'win': 'Hasil permainan',
       'exit': 'Keluar game?',
-      'cpu': 'Ganti permainan?',
-      'local': 'Ganti permainan?',
+      'cpu': 'Vs Komputer',
+      'local': 'Mabar satu HP',
       'reset': 'Ulang dari awal?',
       'leave': 'Kembali ke menu?',
       'pause': 'Jeda permainan',
@@ -91,14 +112,6 @@ extension _Dialogs on _Game {
                             note(
                                 'Simpanan rusak atau tidak kompatibel. Data tetap ada sampai kamu menyetujui permainan baru.'),
                           if (current == 'online') lobby(),
-                          if (current == 'mode') ...[
-                            note('Jumlah pemain'),
-                            ui.PlayerChoices(
-                                players: count,
-                                click: click,
-                                select: choosePlayers),
-                            const SizedBox(height: 20),
-                          ],
                           if (current == 'mode' ||
                               current == 'online' && !room.active) ...[
                             button('Vs Komputer', Icons.smart_toy_rounded,
@@ -115,7 +128,7 @@ extension _Dialogs on _Game {
                             instruction(Icons.star_rounded,
                                 'Mendarat di petak lawan menendang pionnya ke rumah. Lempar lagi! Petak awal dan bintang aman.'),
                             instruction(Icons.emoji_events_rounded,
-                                'Finiskan 4 pion. Angka pas otomatis masuk jika hanya satu yang bisa finis. Saat dapat 6, pilih sendiri.'),
+                                'Setiap pion yang finis memberi satu lemparan lagi. Pion terakhir di luar rumah otomatis maju jika langkahnya pas atau kurang. Finiskan keempat pion untuk menang.'),
                             button('Mengerti', null, ui.mint, back),
                           ],
                           if (current == 'pause') ...[
@@ -144,16 +157,7 @@ extension _Dialogs on _Game {
                                 () => atBreak(leave)),
                           ],
                           if (['cpu', 'local', 'reset'].contains(current)) ...[
-                            note(
-                                'Progres sebelumnya akan diganti. Mulai permainan baru untuk $count pemain?'),
-                            button(
-                                'Mulai baru',
-                                Icons.play_arrow_rounded,
-                                ui.mint,
-                                () => start(current == 'reset'
-                                    ? g.cpu
-                                    : current == 'cpu')),
-                            button('Batal', Icons.undo_rounded, ui.coral, back),
+                            playerSetup(current),
                           ],
                           if (current == 'exit' || current == 'leave') ...[
                             note(online

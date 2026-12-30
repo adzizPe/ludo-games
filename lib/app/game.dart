@@ -26,6 +26,7 @@ part '../features/gameplay/presentation/board.dart';
 class Game extends StatefulWidget {
   final SharedPreferences prefs;
   final GameAudio? audio;
+  final RoomFactory createRoom;
   final Random? random;
   final bool dailyLogin, adsEnabled;
   final Future<bool?> Function()? checkUpdate, openStore;
@@ -34,6 +35,7 @@ class Game extends StatefulWidget {
       this.adsEnabled = false,
       this.checkUpdate,
       this.openStore,
+      this.createRoom = OnlineRoom.new,
       this.audio,
       this.random,
       super.key});
@@ -78,7 +80,7 @@ class _Game extends State<Game> with WidgetsBindingObserver {
     effect,
     store.save,
   );
-  late final room = OnlineRoom(roomChanged, receiveTable, endRoom);
+  late final room = widget.createRoom(roomChanged, receiveTable, endRoom);
   static const endpoint = String.fromEnvironment('LUDO_SERVER',
       defaultValue: 'https://129.226.88.24');
   final pin = TextEditingController();
@@ -144,7 +146,7 @@ class _Game extends State<Game> with WidgetsBindingObserver {
       final roll = event['roll'], pawn = event['pawn'];
       if (roll is int && roll >= 1 && roll <= 6 && g.pending == 0) {
         check.roll(roll);
-        if (check.autoFinish != null) check.move(check.autoFinish!);
+        if (check.automaticPawn != null) check.move(check.automaticPawn!);
       } else if (roll == null && pawn is int && check.choices.contains(pawn)) {
         check.move(pawn);
       } else {
@@ -187,7 +189,8 @@ class _Game extends State<Game> with WidgetsBindingObserver {
   late bool music = store.flag('music'), sound = store.flag('sound');
   late double musicVolume = store.volume('musicVolume'),
       soundVolume = store.volume('soundVolume');
-  late int count = store.players;
+  int count = 2;
+  String setupOrigin = '';
   late final wallet = Wallet(widget.prefs, store.write);
   late final Timer ticker;
   bool watching = false, scenes = false;
@@ -438,7 +441,9 @@ class _Game extends State<Game> with WidgetsBindingObserver {
     if (busy || paused) return;
     final MatchState next;
     try {
-      next = resume ? store.restore() : MatchState(count, cpu);
+      final players = panel == 'win' ? g.count : count;
+      next = resume ? store.restore() : MatchState(players, cpu);
+      if (!resume) store.rememberPlayers(cpu, next.count);
     } on FormatException {
       open('invalid');
       return;
@@ -463,16 +468,15 @@ class _Game extends State<Game> with WidgetsBindingObserver {
   }
 
   void ask(bool cpu) {
-    if (saved) {
-      open(cpu ? 'cpu' : 'local');
-    } else {
-      start(cpu);
-    }
+    setupOrigin = panel;
+    count = store.playersFor(cpu);
+    open(cpu ? 'cpu' : 'local');
   }
 
   void open(String s) {
     if (busy) return;
     flushVolumes();
+    if (s == 'reset') count = g.count;
     if (s == 'missions') wallet.resetDay();
     if (playing && panel.isEmpty) wallet.flush();
     shopMessage = '';
@@ -500,7 +504,9 @@ class _Game extends State<Game> with WidgetsBindingObserver {
       roomChanged();
       return;
     }
-    if (panel == 'help' || panel == 'missions' || panel == 'shop') {
+    if (panel == 'cpu' || panel == 'local') {
+      open(setupOrigin);
+    } else if (panel == 'help' || panel == 'missions' || panel == 'shop') {
       open('settings');
     } else if (panel == 'win') {
       atBreak(leave);
@@ -525,11 +531,9 @@ class _Game extends State<Game> with WidgetsBindingObserver {
   void choosePlayers(int n) {
     if (count == n) return;
     setState(() => count = n);
-    store.write(() => widget.prefs.setInt('players', n));
   }
 
-  void changeSettings(double m, double s, int n) {
-    choosePlayers(n);
+  void changeSettings(double m, double s) {
     final prefs = widget.prefs;
     final restoreMusic = !music && m > 0;
     final restoreSound = !sound && s > 0;

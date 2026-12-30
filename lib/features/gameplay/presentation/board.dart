@@ -2,7 +2,9 @@ part of '../../../app/game.dart';
 
 extension _Board on _Game {
   // Rotate the presentation only. Save data, team IDs and routes stay unchanged.
-  int corner(int pawn) => (g.team(pawn) + 2) % 4;
+  // Corner 2 is bottom right. Use team rather than seat for diagonal duels.
+  int get boardRotation => online ? (2 - g.team(turns.seat * 4)) % 4 : 2;
+  int corner(int pawn) => (g.team(pawn) + boardRotation) % 4;
   Widget tap(String title, VoidCallback action, Widget child,
           [String? description]) =>
       GameButton(
@@ -23,8 +25,8 @@ extension _Board on _Game {
     return busy ? ExcludeSemantics(child: button) : tap(label, action, button);
   }
 
-  Widget card(int player) {
-    if (player >= g.count) return const SizedBox.shrink();
+  Widget card(int? player) {
+    if (player == null) return const SizedBox.shrink();
     final team = g.team(player * 4), active = g.turn == player;
     final who = g.cpu && player > 0 ? 'Bot' : 'Pemain';
     final ready = active && turns.canRoll;
@@ -60,7 +62,7 @@ extension _Board on _Game {
         avatar: CustomPaint(painter: HeroArt(team, active)));
   }
 
-  Widget badges(int left, int right) => Row(children: [
+  Widget badges(int? left, int? right) => Row(children: [
         Expanded(child: card(left)),
         const SizedBox(width: 10),
         Expanded(child: card(right))
@@ -241,12 +243,16 @@ extension _Board on _Game {
     final team = names[g.team(g.turn * 4)];
     final id = turns.rollId;
     final activeCorner = corner(g.turn * 4);
+    final seats = List<int?>.filled(4, null);
+    for (int player = 0; player < g.count; player++) {
+      seats[corner(player * 4)] = player;
+    }
     final status = online
         ? (!room.linked
             ? 'Menghubungkan ulang...'
             : room.away
                 ? 'Lawan terputus'
-                : 'Kamu ${names[g.team(room.seat * 4)]} | ${g.turn == room.seat ? (g.pending == 0 ? "Lempar" : "Pilih pion") : "Giliran $team"}')
+                : 'Kamu ${names[g.team(turns.seat * 4)]} | ${g.turn == turns.seat ? (g.pending == 0 ? "Lempar" : "Pilih pion") : "Giliran $team"}')
         : busy
             ? 'Giliran $team'
             : g.bot
@@ -310,16 +316,35 @@ extension _Board on _Game {
                                                 child:
                                                     Text(status, style: ui.title(17, Colors.white))))))),
                         if (online)
-                          SizedBox(
-                              width: 55,
-                              child: Column(children: [
-                                Text('${room.ms} ms',
-                                    style: ui.title(12, Colors.white)),
-                                ValueListenableBuilder<int>(
-                                    valueListenable: turns.seconds,
-                                    builder: (_, n, child) => Text('${n}s',
-                                        style: ui.title(16, Colors.white)))
-                              ]))
+                          Container(
+                              width: 61,
+                              height: 48,
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 5, vertical: 3),
+                              decoration: BoxDecoration(
+                                  color: const Color(0xe007285e),
+                                  borderRadius: BorderRadius.circular(17),
+                                  border: Border.all(
+                                      color: const Color(0xffbcefff),
+                                      width: 1.5)),
+                              child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Text(
+                                            room.linked && room.ms > 0
+                                                ? '${room.ms} ms'
+                                                : '-- ms',
+                                            style: ui.title(
+                                                12, const Color(0xffa6f5ff))),
+                                        ValueListenableBuilder<int>(
+                                            valueListenable: turns.seconds,
+                                            builder: (_, n, child) => Text(
+                                                '${n}s',
+                                                style:
+                                                    ui.title(16, Colors.white)))
+                                      ])))
                         else
                           nav('Pengaturan', Icons.settings_rounded,
                               () => open('settings'))
@@ -341,11 +366,11 @@ extension _Board on _Game {
                                   child: turns.canRoll && activeCorner < 2
                                       ? alignedBubble(activeCorner)
                                       : null),
-                            badges(g.count == 2 ? 1 : 2, 3),
+                            badges(seats[0], seats[1]),
                             gap,
                             Flexible(
                                 child: ui.IslandBoard(
-                                    quarterTurns: 2,
+                                    quarterTurns: boardRotation,
                                     overlay: (size) => ListenableBuilder(
                                         listenable: turns.stepFrames,
                                         builder: (_, child) => Stack(
@@ -385,7 +410,7 @@ extension _Board on _Game {
                                                                 PartyBurst()))
                                                 ])))),
                             gap,
-                            badges(g.count == 2 ? 4 : 1, 0),
+                            badges(seats[3], seats[2]),
                             gap,
                             SizedBox(
                                 height: 54,

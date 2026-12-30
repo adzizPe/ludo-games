@@ -10,8 +10,8 @@ export function choices(g) {
   return g.pos.flatMap((p,i)=> Math.floor(i/4)===g.turn &&
     (p<0 ? g.pending===6 : dest(g,i)<=47) ? [i] : []);
 }
-function advance(g, capture=false) {
-  if (!capture && !g.won && g.pending!==6) g.turn=(g.turn+1)%g.count;
+function advance(g, bonus=false) {
+  if (!bonus && !g.won && g.pending!==6) g.turn=(g.turn+1)%g.count;
   g.pending=0;
 }
 function move(g,i) {
@@ -26,7 +26,7 @@ function move(g,i) {
     });
   }
   g.won=g.pos.slice(4*g.turn,4*g.turn+4).every(x=>x===47);
-  advance(g,hit);
+  advance(g,hit || p===47);
 }
 export function play(g,pawn,roll=()=>randomInt(1,7)){
   if(g.won)return null;
@@ -40,6 +40,8 @@ export function play(g,pawn,roll=()=>randomInt(1,7)){
   const legal=choices(g);
   const exact=legal.filter(i=>dest(g,i)===47);
   if(!legal.length)advance(g);
+  else if(legal.length===1 && g.pos[legal[0]]>=0 &&
+    g.pos.slice(4*g.turn,4*g.turn+4).filter(p=>p===47).length===3)move(g,legal[0]);
   else if(g.pending!==6 && exact.length===1)move(g,exact[0]);
   return {roll:g.last};
 }

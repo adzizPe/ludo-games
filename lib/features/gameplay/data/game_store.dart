@@ -16,9 +16,14 @@ class GameStore {
     return MatchState.load(jsonDecode(encoded));
   }
 
-  int get players {
-    final value = prefs.get('players');
+  int playersFor(bool cpu) {
+    final value =
+        prefs.get(cpu ? 'cpuPlayers' : 'localPlayers') ?? prefs.get('players');
     return value is int && value >= 2 && value <= 4 ? value : 2;
+  }
+
+  void rememberPlayers(bool cpu, int count) {
+    write(() => prefs.setInt(cpu ? 'cpuPlayers' : 'localPlayers', count));
   }
 
   bool flag(String key, {bool fallback = true}) {

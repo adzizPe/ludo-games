@@ -47,6 +47,7 @@ void main() {
     final fresh = action('Mulai').evaluate().isNotEmpty;
     if (fresh) {
       await press('Mabar');
+      await press('Mulai bermain');
       await tester.tap(action('Lempar dadu'));
       await tester.pump(const Duration(seconds: 2));
       await settle();

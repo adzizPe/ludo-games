@@ -37,7 +37,7 @@ Future<void> main() async {
         if (event != null) {
           if (event['roll'] != null) {
             local.roll(event['roll']);
-            if (local.autoFinish != null) local.move(local.autoFinish!);
+            if (local.automaticPawn != null) local.move(local.automaticPawn!);
           } else {
             local.move(event['pawn']);
           }

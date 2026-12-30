@@ -28,16 +28,28 @@ void main() {
     t.human();
     await tester.pump(const Duration(milliseconds: 100));
     expect(t.game.pos.first, 47);
-    expect(t.game.turn, 1);
+    expect(t.game.turn, 0);
     await tester.pump(const Duration(milliseconds: 500));
     t.dispose();
+  });
+  test('Last pawn already out advances on any legal roll', () {
+    for (int n = 1; n <= 6; n++) {
+      final g = MatchState(2, false)
+        ..pos.setRange(0, 4, [47, 0, 47, 47])
+        ..roll(n);
+      expect(g.automaticPawn, 1);
+    }
+    final home = MatchState(2, false)
+      ..pos.setRange(0, 4, [47, -1, 47, 47])
+      ..roll(6);
+    expect(home.automaticPawn, isNull);
   });
   test('Ties and six stay manual', () {
     for (final n in [1, 6]) {
       final g = MatchState(2, false)
         ..pos.setRange(0, 4, [47 - n, 46, 2, -1])
         ..roll(n);
-      expect(g.autoFinish, isNull);
+      expect(g.automaticPawn, isNull);
     }
   });
 

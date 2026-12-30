@@ -1,7 +1,7 @@
 name: ludo_azurium
 description: Ludo Games, permainan offline dari Azurium Digital Studio.
 publish_to: none
-version: 7.0.3+4008
+version: 7.0.5+4010
 environment:
   sdk: '>=3.6.0 <4.0.0'
   flutter: '>=3.35.7'

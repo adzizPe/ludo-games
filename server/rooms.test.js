@@ -4,7 +4,7 @@ import {once} from 'node:events';
 import {createServer} from 'node:http';
 import {io} from 'socket.io-client';
 import {rooms} from './rooms.js';
-import {game,play,choices} from './game.js';
+import {game,play} from './game.js';
 
 test('capture, safe squares, exact finish, six and winner',()=>{
   for(const n of [0,1,9]){
@@ -18,13 +18,19 @@ test('capture, safe squares, exact finish, six and winner',()=>{
   const g=game(2);
   g.pos.splice(0,4,47,47,47,41);
   play(g,-1,()=>6);
-  assert.deepEqual(choices(g),[3]);
-  play(g,3);
+  assert.equal(g.pos[3],47);
   assert(g.won);
   const h=game(2);
   h.pos.splice(0,2,46,0);
   play(h,-1,()=>1);
   assert.equal(h.pos[0],47);
+  assert.equal(h.turn,0);
+  const last=game(2);
+  last.pos.splice(0,4,47,47,47,0);
+  play(last,-1,()=>4);
+  assert.equal(last.pos[3],4);
+  assert.equal(last.turn,1);
+  assert.equal(last.pending,0);
 });
 
 async function setup(t,turnMs=30000){

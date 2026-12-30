@@ -75,9 +75,12 @@ class MatchState {
     };
   }
 
-  int? get autoFinish {
+  int? get automaticPawn {
+    final legal = choices;
+    if (legal.length == 1 && done(turn) == 3 && pos[legal.single] >= 0)
+      return legal.single;
     if (pending == 6) return null;
-    final exact = choices.where((i) => target(i) == 47).toList();
+    final exact = legal.where((i) => target(i) == 47).toList();
     return exact.length == 1 ? exact.single : null;
   }
 
@@ -87,8 +90,8 @@ class MatchState {
     if (choices.isEmpty) _advance();
   }
 
-  void _advance({bool capture = false}) {
-    if (!capture && pending != 6 && !won) turn = (turn + 1) % count;
+  void _advance({bool bonus = false}) {
+    if (!bonus && pending != 6 && !won) turn = (turn + 1) % count;
     pending = 0;
   }
 
@@ -99,7 +102,7 @@ class MatchState {
       pos[j] = -1;
     }
     pos[i] = target(i);
-    _advance(capture: captured.isNotEmpty);
+    _advance(bonus: captured.isNotEmpty || pos[i] == 47);
     return captured;
   }
 }

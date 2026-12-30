@@ -73,6 +73,8 @@ void main() {
     );
     await tester.pump(const Duration(seconds: 2));
     await tester.tap(action('Mabar'));
+    await tester.pumpAndSettle();
+    await tester.tap(action('Mulai bermain'));
     await tester.pump();
     expect(action('Lempar sekarang'), findsNothing);
     expect(find.byKey(const ValueKey('roll-bubble')), findsOneWidget);

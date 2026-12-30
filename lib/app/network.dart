@@ -1,6 +1,9 @@
 import 'dart:async';
 import 'package:socket_io_client/socket_io_client.dart' as io;
 
+typedef RoomFactory = OnlineRoom Function(void Function() changed,
+    void Function(Map<String, dynamic>) table, void Function(String) ended);
+
 class OnlineRoom {
   final void Function() changed;
   final void Function(Map<String, dynamic>) table;

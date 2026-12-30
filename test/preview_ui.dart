@@ -12,6 +12,7 @@ import 'package:ludo_azurium/features/gameplay/domain/rules.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'game_widget_test.dart' show FakeAudio, Six, action;
 import 'layout_test.dart' show press;
+import 'table_fixture.dart';
 
 void main() {
   for (final size in const [Size(320, 480), Size(360, 640), Size(412, 915)]) {
@@ -85,7 +86,14 @@ void main() {
       await press(tester, '×');
       await press(tester, 'Mulai');
       await capture('mode');
+      await press(tester, 'Pilih komputer');
+      await press(tester, '3P');
+      await capture('cpu-players');
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
       await press(tester, 'Mabar satu HP');
+      await capture('local-players');
+      await press(tester, 'Mulai bermain');
       await capture('board');
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
@@ -178,6 +186,26 @@ void main() {
       await press(tester, 'Lanjutkan');
       await capture('duel');
       await press(tester, 'Kembali');
+      late TableFixture room;
+      await tester.pumpWidget(MaterialApp(
+          theme: ThemeData(fontFamily: ui.family),
+          home: RepaintBoundary(
+              key: boundary,
+              child: Game(prefs,
+                  key: UniqueKey(),
+                  audio: FakeAudio(),
+                  createRoom: (a, b, c) => room = TableFixture(a, b, c)))));
+      await tester.pump(const Duration(seconds: 2));
+      await press(tester, 'Main Online');
+      room.ms = 42; // Simulated ping for offline previews.
+      for (final players in [2, 3, 4]) {
+        final game = MatchState(players, false)..turn = 1;
+        for (int seat = 0; seat < players; seat++) {
+          room.show(game, seat);
+          await tester.pumpAndSettle();
+          await capture('online-$players-seat${seat + 1}');
+        }
+      }
       for (final update in [false, true]) {
         await prefs.setString('daily.v1', '20010101/13');
         await tester.pumpWidget(MaterialApp(

@@ -44,6 +44,11 @@ extension _Boutique on _Game {
     Widget item(int i) {
       final active = scenes ? wallet.bg == i - 5 : wallet.die == i;
       final owned = wallet.has(i);
+      final label = active
+          ? 'Lepas'
+          : owned
+              ? 'Pakai'
+              : 'Beli';
       return row(
           scenes
               ? ClipRRect(
@@ -52,21 +57,26 @@ extension _Boutique on _Game {
               : skinDie(i, i + 1),
           itemNames[i],
           owned ? 'Koleksi' : '${prices[i]} koin',
-          active
-              ? Center(child: Text('Dipakai', style: ui.title(13)))
-              : badge(owned ? 'Pakai' : 'Beli', owned ? ui.ocean : ui.mint, () {
-                  if (owned) {
-                    wallet.equip(i);
-                    shopMessage = '${itemNames[i]} dipakai';
-                  } else if (wallet.coins < prices[i]) {
-                    shopMessage =
-                        'Kurang ${prices[i] - wallet.coins} koin. Buka Misi.';
-                  } else {
-                    wallet.equip(i);
-                    shopMessage = '${itemNames[i]} dibeli dan dipakai';
-                  }
-                  refreshShop();
-                }, id: '${owned ? "Pakai" : "Beli"} ${itemNames[i]}'));
+          badge(
+              label,
+              active
+                  ? ui.coral
+                  : owned
+                      ? ui.ocean
+                      : ui.mint, () {
+            if (active) {
+              wallet.equip(0, scene: scenes);
+              shopMessage = '${itemNames[i]} dilepas';
+            } else if (owned) {
+              wallet.equip(i);
+              shopMessage = '${itemNames[i]} dipakai';
+            } else if (wallet.buy(i)) {
+              shopMessage = '${itemNames[i]} masuk koleksi';
+            } else {
+              shopMessage = 'Kurang ${prices[i] - wallet.coins} koin.';
+            }
+            refreshShop();
+          }, id: '$label ${itemNames[i]}'));
     }
 
     return ui.PearlPanel(
@@ -105,12 +115,6 @@ extension _Boutique on _Game {
             ]),
             const SizedBox(height: 10),
             for (int i = start; i < start + 5; i++) item(i),
-            button('Pakai klasik', Icons.restore_rounded, ui.ocean, () {
-              wallet.equip(0, scene: scenes);
-              shopMessage = 'Klasik dipakai';
-              refreshShop();
-            }),
-            button('Misi', Icons.flag_rounded, ui.mint, () => open('missions'))
           ] else ...[
             for (int n = 1; n <= 3; n++)
               row(

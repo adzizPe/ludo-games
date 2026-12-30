@@ -1,5 +1,15 @@
 # Riwayat
 
+## 7.0.5 (4010)
+
+- Pilih jumlah pemain saat membuka Vs Komputer atau Mabar. Setiap mode menyimpan pilihan terakhir yang dikonfirmasi.
+- Saat main online, markas, kartu dan dadu sendiri berada di kanan bawah pada setiap HP.
+
+## 7.0.4 (4009)
+
+- Bonus lemparan saat finis dan gerakan otomatis pion terakhir di papan, untuk permainan lokal dan server.
+- Toko memakai aksi Beli, Pakai dan Lepas pada tiap item. Misi tetap di Pengaturan.
+
 ## 7.0.3 (4008)
 
 - Lobi terhubung ke alamat bawaan tanpa kolom server. Paket VPS disediakan terpisah.

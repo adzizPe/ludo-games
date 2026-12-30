@@ -507,6 +507,7 @@ class PearlPanel extends StatelessWidget {
 class SoundSettings extends StatefulWidget {
   final double music, sfx, previousMusic, previousSfx;
   final int count;
+  final bool showPlayerCount;
   final void Function(double music, double sfx, int count) changed;
   final VoidCallback close, click, help, exit;
   final VoidCallback? reset, privacy;
@@ -518,6 +519,7 @@ class SoundSettings extends StatefulWidget {
       required this.music,
       required this.sfx,
       required this.count,
+      this.showPlayerCount = true,
       required this.changed,
       required this.close,
       required this.click,
@@ -631,17 +633,21 @@ class _SoundSettingsState extends State<SoundSettings> {
         const Divider(height: 1, color: Color(0xffb4c8ec)),
         channel(1),
         const Divider(color: Color(0xffb6daf1)),
-        Text(
-            widget.reset == null ? 'Jumlah pemain' : 'Jumlah pemain saat reset',
-            style: title(17).copyWith(fontWeight: FontWeight.w900)),
-        const SizedBox(height: 7),
-        PlayerChoices(
-            players: players,
-            click: widget.click,
-            select: (n) {
-              setState(() => players = n);
-              notify();
-            }),
+        if (widget.showPlayerCount) ...[
+          Text(
+              widget.reset == null
+                  ? 'Jumlah pemain'
+                  : 'Jumlah pemain saat reset',
+              style: title(17).copyWith(fontWeight: FontWeight.w900)),
+          const SizedBox(height: 7),
+          PlayerChoices(
+              players: players,
+              click: widget.click,
+              select: (n) {
+                setState(() => players = n);
+                notify();
+              }),
+        ],
         SizedBox(height: compactActions ? 12 : 19),
         if (compactActions)
           Row(children: [

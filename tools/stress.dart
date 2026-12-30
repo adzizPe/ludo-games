@@ -19,12 +19,14 @@ void main(List<String> args) {
         throw StateError('Dadu seed $seed langkah $turns');
       if (turns % 37 == 0) game = MatchState.load(game.data());
       final previous = List<int>.of(game.pos);
-      if (game.pending != 0) game.move(game.best());
+      if (game.pending != 0) game.move(game.automaticPawn ?? game.best());
       final captured = previous
           .asMap()
           .entries
           .any((e) => e.value >= 0 && game.pos[e.key] == -1);
-      final expected = game.won || captured || value == 6
+      final finished = previous.where((p) => p == 47).length <
+          game.pos.where((p) => p == 47).length;
+      final expected = game.won || finished || captured || value == 6
           ? before
           : (before + 1) % game.count;
       final winners = [

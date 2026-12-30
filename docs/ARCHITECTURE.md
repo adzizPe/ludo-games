@@ -1,5 +1,7 @@
 # Arsitektur
 
+GameStore membaca jumlah pemain dari cpuPlayers atau localPlayers, dengan preferensi lama players sebagai cadangan. Pilihan disimpan saat pertandingan dimulai. Lanjutkan dan Main lagi menggunakan jumlah pemain dari pertandingan. Jumlah pemain online berasal dari room. Papan, posisi pion dan kartu memakai rotasi yang sama untuk kursi lokal.
+
 Mode online memakai server Node.js satu proses. Lihat [operasi dan pengujian](ONLINE.md). Snapshot daring terpisah dari GameStore.
 
 - main.dart mengunci potret dan menyiapkan SharedPreferences. app/game.dart mengelola splash, menu, papan, lifecycle dan navigasi lokal. Dialog ada di app/dialogs.dart.

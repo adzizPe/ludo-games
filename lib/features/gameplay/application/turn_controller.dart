@@ -177,8 +177,8 @@ class TurnController extends ChangeNotifier {
     faces[game.turn] = result;
     game = resolved;
     hint = game.pending == 0 ? '$result • Tidak ada langkah' : 'Dadu $result';
-    final finish = game.autoFinish;
-    if (finish != null) return _move(finish);
+    final automatic = game.automaticPawn;
+    if (automatic != null) return _move(automatic);
     if (game.pending == 0 || game.bot) {
       notifyListeners();
       if (!await _wait(game.pending == 0 ? 480 : 120)) return;
@@ -216,7 +216,7 @@ class TurnController extends ChangeNotifier {
     } else if (game.won) {
       effect('victory');
     } else if (dest == 47 || face == 6) {
-      hint = dest == 47 ? 'Masuk finis!' : 'Enam! Lempar lagi';
+      hint = dest == 47 ? 'Finis! Lempar lagi' : 'Enam! Lempar lagi';
       notifyListeners();
       effect(dest == 47 ? 'finish' : 'six');
       if (!await _wait(410)) return;

@@ -1,5 +1,21 @@
 # Audit stabilisasi Ludo Games
 
+## 7.0.5 (4010)
+
+AAB 55.646.774 byte. Bundletool, CRC dan tanda tangan lulus. Sertifikat sama dengan 4009. Alamat VPS serta preferensi kedua mode terdapat di tiga ABI. Analyzer bersih, 71 tes aplikasi, 5 tes Node, audio, 10.000 simulasi dan sinkronisasi lokal 2–4 klien lulus. Tanpa build APK, pengujian fisik atau perubahan VPS.
+
+## Pemilihan jumlah pemain dan orientasi online
+
+Tes awal menunjukkan kursi kedua tetap memakai rotasi kursi pertama. Setelah perbaikan, 71 tes aplikasi, 4 tes paket, 6 render, 300 simulasi dan pengecekan sinkronisasi lokal 2 sampai 4 klien lulus. Pengujian mencakup setiap kursi, giliran sendiri dan lawan, posisi markas, titik awal dadu, ID pion dan pembatalan penggantian simpanan. Setelah perbaikan kontras, 27 tes posisi dan tata letak serta 3 render diulang dan lulus. Analyzer aplikasi dan paket bersih. Pratinjau menggunakan data simulasi. ADB tanpa perangkat. Tidak membangun APK atau AAB.
+
+## 7.0.4 (4009)
+
+AAB 55.641.389 byte. Bundletool, CRC, tanda tangan dan alamat VPS pada tiga ABI lulus verifikasi. Sertifikat cocok dengan 4008. Analyzer bersih, 61 tes Flutter, 5 tes Node, audio, 10.000 simulasi dan sinkronisasi lokal 2–4 pemain lulus. VPS belum diperbarui. Tidak membangun APK.
+
+## Bonus finis dan Toko
+
+Tes awal mereproduksi giliran yang berpindah dan pion terakhir menunggu input. Setelah revisi, 61 tes Flutter, 6 render, 5 tes Node dan 10.000 simulasi lulus. Sinkronisasi server lokal dengan Dart lulus untuk 2, 3 dan 4 pemain. Belum dipasang pada VPS atau perangkat. Tidak membuat APK atau AAB.
+
 ## 7.0.3 (4008)
 
 AAB 55.640.865 byte. Bundletool, CRC, jarsigner dan sertifikat upload 4007 cocok. Alamat VPS dan ID reward diperiksa pada tiga ABI. Analyzer bersih, 60 tes Flutter, 5 tes server, 10.000 simulasi, audio dan sinkronisasi lokal 2-4 klien lulus. Belum diuji lewat Play di dua HP atau dengan iklan produksi. APK tidak dibangun.

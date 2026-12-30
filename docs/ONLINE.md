@@ -1,5 +1,7 @@
 # Main Online Ludo Games
 
+Untuk revisi bonus finis dan pion terakhir, perbarui server/game.js pada VPS bersamaan dengan distribusi klien baru. Cadangkan game.js lama di luar direktori layanan. Instalasi saat ini memakai /opt/ludo-games/app dan unit ludo-games.service. Restart memutus room aktif. Klien lama tidak mendukung semua perubahan aturan.
+
 Endpoint bawaan https://129.226.88.24. Pemain cukup memilih mode. Lihat [panduan pemasangan VPS](../server/deploy/PANDUAN.md).
 
 ## Pengujian lokal
@@ -16,6 +18,10 @@ npm.cmd --prefix server start
 Pemeriksaan Dart menyalakan server sementara pada port acak di loopback. Klien membandingkan semua langkah dengan aturan lokal sampai ada pemenang untuk 2, 3 dan 4 pemain. Server sementara melonggarkan batas frekuensi pesan untuk simulasi tanpa animasi. Server biasa memakai 60 pesan per koneksi per 10 detik.
 
 Saat pengujian Android debug sudah diizinkan, sambungkan tiap HP via USB. Jalankan `adb -s SERIAL reverse tcp:3030 tcp:3030` untuk setiap perangkat dengan serial masing-masing. Untuk uji lokal gunakan opsi kompilasi Flutter `--dart-define=LUDO_SERVER=http://127.0.0.1:3030` saat menjalankan debug. Hanya build debug yang mengizinkan alamat HTTP loopback. Koneksi server selama pengujian otomatis ditutup saat tes selesai.
+
+## Sudut pandang setiap HP
+
+Flutter memutar papan berdasarkan tim kursi lokal sehingga setiap pemain melihat markas dan dadu sendiri di kanan bawah. Nomor kursi, warna, ID pion dan arah permainan tetap sama di server. Perubahan giliran tidak memutar papan. Pada duel, kursi kedua memakai tim emas yang berseberangan dengan biru.
 
 ## Jalur bermain
 

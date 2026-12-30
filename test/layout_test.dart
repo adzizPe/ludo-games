@@ -93,8 +93,9 @@ void main() {
     var clicks = 0;
     for (final name in [
       'Mulai',
-      '3P',
       'Mabar satu HP',
+      '3P',
+      'Mulai bermain',
       'Jeda',
       'Simpan & keluar',
       'Batal',
@@ -208,10 +209,10 @@ void main() {
       expect(find.text('Getaran'), findsNothing);
       await press(tester, 'Matikan Musik');
       await press(tester, 'Matikan Efek suara');
-      await press(tester, '4P');
+      expect(find.byType(ui.PlayerChoices), findsNothing);
       expect(prefs.getBool('music'), isFalse);
       expect(prefs.getBool('sound'), isFalse);
-      expect(prefs.getInt('players'), 4);
+      expect(prefs.containsKey('players'), isFalse);
       expect(prefs.containsKey('reduceMotion'), isFalse);
       expect(prefs.containsKey('vibration'), isFalse);
       expect(audio.stops, 1);
@@ -231,6 +232,34 @@ void main() {
       expect(audio.disposed, isTrue);
     },
   );
+  testWidgets('Each local mode remembers only confirmed player counts',
+      (tester) async {
+    final prefs = await launch(tester, {'players': 3});
+    await press(tester, 'Vs Komputer');
+    expect(
+        tester.widget<ui.PlayerChoices>(find.byType(ui.PlayerChoices)).players,
+        3);
+    await press(tester, '4P');
+    await press(tester, 'Mulai bermain');
+    expect(prefs.getInt('cpuPlayers'), 4);
+    await press(tester, 'Kembali');
+    await press(tester, 'Mabar');
+    expect(
+        tester.widget<ui.PlayerChoices>(find.byType(ui.PlayerChoices)).players,
+        3);
+    await press(tester, '2P');
+    await press(tester, 'Mulai baru');
+    expect(prefs.getInt('localPlayers'), 2);
+    await press(tester, 'Kembali');
+    await press(tester, 'Vs Komputer');
+    expect(
+        tester.widget<ui.PlayerChoices>(find.byType(ui.PlayerChoices)).players,
+        4);
+    await press(tester, '3P');
+    await press(tester, 'Batal');
+    expect(prefs.getInt('cpuPlayers'), 4);
+    expect(jsonDecode(prefs.getString('match')!)['count'], 2);
+  });
   testWidgets('Online fallback and explicit reset confirmation', (
     tester,
   ) async {
@@ -241,18 +270,24 @@ void main() {
     expect(find.text('Buat room'), findsOneWidget);
     expect(find.text('Gabung room'), findsOneWidget);
     await press(tester, 'Mabar satu HP');
+    await press(tester, '2P');
+    await press(tester, 'Mulai bermain');
     await press(tester, 'Pengaturan');
-    await press(tester, '3P');
+    expect(find.byType(ui.PlayerChoices), findsNothing);
     await press(tester, 'Reset');
+    await press(tester, '3P');
     await press(tester, 'Batal');
     expect(jsonDecode(prefs.getString('match')!)['count'], 2);
     await press(tester, 'Pengaturan');
     await press(tester, 'Reset');
+    await press(tester, '3P');
     await press(tester, 'Mulai baru');
     expect(jsonDecode(prefs.getString('match')!)['count'], 3);
     await press(tester, 'Kembali');
     await press(tester, 'Vs Komputer');
+    await press(tester, '4P');
     await press(tester, 'Mulai baru');
+    expect(jsonDecode(prefs.getString('match')!)['count'], 4);
     expect(jsonDecode(prefs.getString('match')!)['cpu'], true);
   });
   testWidgets('Win clears save and rematch starts fresh', (tester) async {
